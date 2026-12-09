@@ -21,8 +21,7 @@ de imagen:
 \section{Vista cenital y recorte}
 \label{sec:vista-recorte}
 
-Siguiendo el plan del GEP, la primera iteración usó los fotogramas de los
-vídeos laterales. El flujo de datos tenía dos modos de extracción: uno completo,
+La primera iteración usó los fotogramas de los vídeos laterales. El flujo de datos tenía dos modos de extracción: uno completo,
 con todas las cámaras y un fotograma de cada cinco, y uno mínimo, con el primer
 fotograma de la primera cámara. Con esos fotogramas se entrenaron en octubre
 de 2026 las MobileNet y los primeros transformadores. De esa fase se
@@ -155,6 +154,22 @@ solapan no implican un empate. Para compararlos se resta, en cada plato, el
 error de un modelo menos el del otro, y se calcula el intervalo de esa
 diferencia media con el mismo \emph{bootstrap}. Si el intervalo no contiene el
 0, la diferencia no se explica por los platos que han tocado en prueba.
+
+\section{Cuándo una diferencia cuenta}
+\label{sec:umbral}
+
+Entrenar el mismo modelo con otra semilla cambia su error. Para no tomar ruido
+por mejora, se fijó un umbral a partir de los finalistas entrenados con las
+semillas 0, 1 y 2 (capítulo~\ref{chap:modelos}). La desviación típica entre
+semillas, agrupada sobre los modelos, fue de 0,45 puntos de PMAE medio. La
+diferencia entre dos medias de tres semillas tiene una desviación típica de
+$0{,}45\sqrt{2/3}$, y el umbral es el doble de ese valor:
+\[
+  2 \times 0{,}45 \times \sqrt{2/3} \approx 0{,}73 \text{ puntos.}
+\]
+Un cambio se adopta si mejora la validación en más de 0,73 puntos. Si no llega,
+se queda la opción más sencilla. Los cambios de receta se criban primero con la
+semilla~0, y solo los que pasan reciben las semillas~1 y~2.
 
 \section{Línea base}
 
