@@ -1,0 +1,33 @@
+\chapter{Reproducibilidad}
+\label{app:reproducibilidad}
+
+El código está en un repositorio Git propio, separado del de la memoria
+\pendiente{enlace público al repositorio, si se publica}. Todo se lanza con
+\texttt{python -m nutrition5k} y un subcomando:
+
+\begin{itemize}
+  \item \texttt{prepare} descarga las imágenes cenitales y los metadatos, y
+  \texttt{preprocess} aplica las reglas de limpieza y crea los grupos de
+  escaneo;
+  \item \texttt{train} entrena un modelo con una semilla o con las tres
+  (\texttt{--all-seeds}), y \texttt{heads} entrena cabezas sobre
+  características guardadas;
+  \item \texttt{export} pasa una ejecución a ONNX y comprueba su error, y
+  \texttt{edge} la compila, cuantiza y mide con Qualcomm AI Hub;
+  \item \texttt{federated-cache} prepara las imágenes de los tres conjuntos,
+  \texttt{federated} ejecuta un método de adaptación (local, central o
+  federado) y \texttt{federated-cost} mide el coste de entrenar en la CPU.
+\end{itemize}
+
+Cada familia de experimentos tiene un \emph{notebook} que los lanza y otro que
+lee sus resultados. Las figuras y los análisis de los capítulos~\ref{chap:modelos}
+a~\ref{chap:federado} se generan con \texttt{notebooks/results\_memoria.ipynb},
+que solo lee ejecuciones guardadas.
+
+Cada ejecución guarda en su carpeta la configuración con el \emph{commit} del
+código, el historial por época, los pesos del mejor punto y las predicciones de
+validación y prueba. Las tablas de esta memoria se calculan a partir de esas
+predicciones, sin volver a entrenar. Los datos que se suben al volumen de RunPod
+van en un archivo \texttt{.tar} con su SHA-256 anotado.
+
+\pendiente{versiones exactas de Python, PyTorch, timm y del cliente de AI Hub.}

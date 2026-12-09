@@ -1,4 +1,4 @@
-\chapter{Alcance y justificación}
+\chapter{Objetivos, alcance y requisitos}
 \label{chap:alcance}
 
 \section{Objetivo general}
@@ -20,6 +20,19 @@ La incorporación de profundidad, texto u
 otras modalidades queda fuera del núcleo y solo se abordará como
 extensión si los objetivos principales ya están cumplidos.
 
+\section{Alcance}
+
+Entra en el alcance comparar una línea base sencilla y una selección limitada de
+modelos de aprendizaje profundo bajo las mismas particiones y métricas, preparar
+datos reproducibles, entrenar o adaptar los modelos, analizar sus errores y
+medir su tamaño, su latencia y, cuando sea posible, su memoria, y ejecutar y
+evaluar al menos un modelo en el entorno \emph{edge} definido.
+
+Quedan fuera una plataforma de producción, un servicio en servidor, los datos
+biométricos, las recomendaciones personalizadas y cualquier validación clínica.
+La profundidad, el texto y un demostrador visual son extensiones opcionales,
+que solo se abordan tras cumplir los objetivos principales.
+
 
 \section{Objetivos específicos}
 
@@ -36,7 +49,7 @@ extensión si los objetivos principales ya están cumplidos.
   posible, el uso de memoria y otros recursos.
   \item Ejecutar y evaluar al menos un modelo seleccionado en el entorno de
   computación en el extremo definido para el proyecto, midiendo el coste de
-  inferencia bajo las condiciones documentadas. 
+  inferencia bajo las condiciones documentadas.
   \item Analizar errores, limitaciones y casos en los que las imágenes no
   proporcionan información suficiente.
 \end{enumerate}
@@ -176,30 +189,52 @@ de información visual incompleta. Los resultados también dependerán de la
 calidad y representatividad de Nutrition5k o de los conjuntos de datos utilizados. Estos
 proceden de un contexto de captura concreto y no representan todas las comidas posibles.
 
-\section{Stack tecnológico previsto}
+\section{Herramientas utilizadas}
 
-El desarrollo se realizará en \textbf{Python}, para mantener en un mismo
-lenguaje la preparación de datos, los experimentos y la evaluación. Se prevén
-las siguientes herramientas, cuya incorporación se ajustará a los modelos y al
-dispositivo finalmente seleccionados:
+El desarrollo se ha hecho en \textbf{Python}, para tener en un mismo lenguaje
+la preparación de datos, los experimentos y la evaluación. El GEP preveía
+TensorBoard, LiteRT con \texttt{litert-torch} y Streamlit; la lista siguiente
+recoge lo que se ha usado realmente.
 
 \begin{itemize}
-  \item \textbf{PyTorch} para implementar, adaptar y entrenar los modelos
-  visuales, junto con \textbf{timm}, que ofrece las arquitecturas MobileNet con
-  pesos preentrenados en ImageNet-1k bajo una misma interfaz, y
-  \textbf{torchvision} para las transformaciones de imagen y los conjuntos de
-  datos auxiliares.
-  \item \textbf{pandas y Matplotlib} para organizar predicciones y métricas en
-  tablas, analizar errores y generar los gráficos comparativos de la memoria.
-  \item \textbf{TensorBoard} para seguir las pérdidas y métricas durante el
-  entrenamiento. El evaluador común del proyecto calculará las métricas
-  nutricionales finales.
-  \item \textbf{LiteRT}, mediante su exportador para PyTorch
-  (\texttt{litert-torch}), para convertir los modelos compatibles y ensayar
-  cuantización posterior al entrenamiento. Se compararán el tamaño, el error y
-  la latencia antes y después de la conversión en el entorno \emph{edge}
-  definido para el proyecto.
-  \item \textbf{Streamlit} para un demostrador local sencillo, si el tiempo
-  lo permite tras los experimentos. Permite cargar una imagen y
-  mostrar la predicción sin construir una aplicación o un servicio completos.
+  \item \textbf{PyTorch} y \textbf{timm} para definir y entrenar los modelos.
+  timm ofrece todas las arquitecturas comparadas, con sus pesos preentrenados,
+  bajo una misma interfaz.
+  \item \textbf{pandas y Matplotlib} para las tablas, el análisis de errores y
+  las gráficas.
+  \item \textbf{Weights \& Biases} para seguir las curvas de entrenamiento. Solo
+  recibe métricas y la configuración de cada ejecución, nunca imágenes.
+  \item \textbf{RunPod} para alquilar GPU por horas en los entrenamientos
+  completos. Los datos viven en un volumen de la plataforma y cada ejecución se
+  lanza desde un \emph{notebook}.
+  \item \textbf{ONNX} y \textbf{onnxruntime} para exportar los modelos y
+  comprobar en el portátil que dan el mismo error que en PyTorch.
+  \item \textbf{Qualcomm AI Hub} para compilar, cuantizar y medir los modelos en
+  móviles reales con LiteRT o con el \emph{runtime} de Qualcomm.
+  \item \textbf{Git} y \textbf{LaTeX} para el código y la memoria.
 \end{itemize}
+
+\section{Extensiones abordadas}
+\label{sec:extensiones-alcance}
+
+Los objetivos y el alcance anteriores son los del GEP. Una vez cubiertos, se
+abordaron varias extensiones, que esta memoria trata con distinto detalle según
+su relación con la pregunta de investigación:
+
+\begin{itemize}
+  \item \textbf{Demostrador}, previsto como opcional. Se hizo en una placa
+  Arduino UNO Q, que además sirve como dispositivo \emph{edge} propio
+  (sección~\ref{sec:demostrador}).
+  \item \textbf{Adaptación a otras cámaras con LoRA y aprendizaje federado},
+  no prevista. Surgió al comprobar que los modelos fallan fuera de Nutrition5k,
+  y es la extensión que se desarrolla con más detalle
+  (capítulo~\ref{chap:federado}).
+  \item \textbf{Otras pruebas}: destilación, profundidad e ingredientes como
+  información adicional, modelos de visión y lenguaje y modelos publicados por
+  otros autores. Se resumen en la sección~\ref{sec:extensiones} y se detallan
+  en el anexo~\ref{app:complementarios}.
+\end{itemize}
+
+Los cambios respecto a lo previsto en el GEP (el dispositivo \emph{edge}, la
+vista de las imágenes y los modelos comparados) se explican en la
+sección~\ref{sec:desviaciones}.

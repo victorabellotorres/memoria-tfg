@@ -1,0 +1,226 @@
+\chapter{Resultados por semilla y experimentos complementarios}
+\label{app:complementarios}
+
+Este anexo documenta, de forma resumida, las pruebas hechas con los objetivos
+principales ya cubiertos que no cambian los modelos elegidos
+(sección~\ref{sec:extensiones}). Las cifras son de validación y de la semilla~0
+salvo que se diga otra cosa, y el umbral es el de la sección~\ref{sec:umbral}.
+
+\section{Resultados por semilla}
+\label{app:semillas}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+     & \multicolumn{3}{c}{Validación} & \multicolumn{3}{c}{Prueba} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Modelo & s0 & s1 & s2 & s0 & s1 & s2 \\
+    \midrule
+    MobileNetV2 & 24,71 & 24,82 & 25,57 & 22,26 & 21,95 & 22,89 \\
+    DINOv2-S & 22,48 & 22,06 & 22,19 & 19,12 & 19,69 & 18,65 \\
+    DINOv2-S destilado & 21,03 & 21,33 & 20,89 & 18,03 & 18,19 & 18,78 \\
+    DINOv2-L & 19,27 & 19,42 & 19,43 & 17,20 & 16,80 & 17,05 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Resultados por semilla]{PMAE medio (\%) de cada semilla en
+  validación y en prueba. Elaboración propia.}
+  \label{tab:semillas}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Finalista & s0 & s1 & s2 & Media $\pm$ DE \\
+    \midrule
+    DINOv2-S (6 bloques) & 22,48 & 22,06 & 22,19 & 22,24 $\pm$ 0,21 \\
+    Swin-T & 22,66 & 23,04 & 22,54 & 22,74 $\pm$ 0,26 \\
+    MobileNetV4-Hybrid-M & 23,64 & 23,73 & 24,89 & 24,09 $\pm$ 0,70 \\
+    DeiT-Tiny & 24,73 & 25,02 & 23,85 & 24,53 $\pm$ 0,61 \\
+    MobileNetV4-Conv-M & 24,56 & 24,59 & 24,49 & 24,55 $\pm$ 0,05 \\
+    MobileNetV2 & 24,71 & 24,82 & 25,57 & 25,03 $\pm$ 0,47 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Finalistas por semilla]{PMAE medio en validación (\%) de los seis
+  finalistas con las tres semillas. Elaboración propia.}
+  \label{tab:finalistas-semillas}
+\end{table}
+
+\section{Variantes que solo existen al entrenar}
+\label{sec:variantes-entrenamiento}
+
+Se probaron cuatro formas de dar más información al modelo durante el
+entrenamiento sin cambiar lo que se ejecuta en el dispositivo; las capas extra
+se quitan al exportar. La destilación de representaciones se describe en la
+sección~\ref{sec:destilacion}. El \emph{plan B} entrena cinco DINOv2-L, cada uno
+sin una quinta parte del entrenamiento, para que el alumno aprenda de
+predicciones del profesor sobre imágenes que este no ha visto; solo se usó
+donde la destilación no pasó. La cabeza de ingredientes predice cuáles de los
+128 ingredientes más frecuentes hay en el plato, y la de profundidad, la altura
+sobre la mesa en cada casilla del mapa espacial. Los pesos de las pérdidas se
+fijaron antes de ver ningún resultado.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Modelo (receta, semilla 0) & Destilación & Plan B & Ingredientes & Profundidad \\
+    \midrule
+    MobileNetV2 (24,71) & +0,06 & +0,21 & +0,28 & $-$1,68 \\
+    DINOv2-S (22,48) & \textbf{+1,45} & --- & +0,24 & +0,05 \\
+    DINOv2-L (19,27) & profesor & --- & $-$0,37 & $-$0,73 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Criba de las variantes de entrenamiento]{Mejora del PMAE medio en
+  validación (puntos) de cada variante frente a la receta. Pasa la criba si
+  mejora más de 0,73. Elaboración propia.}
+  \label{tab:criba-variantes}
+\end{table}
+
+Solo pasa la destilación en DINOv2-S (tabla~\ref{tab:criba-variantes}), que se
+confirmó con tres semillas (tabla~\ref{tab:semillas}).
+
+\section{Cota superior con profundidad e ingredientes}
+\label{sec:cota}
+
+Antes de entrenar con más información se midió cuánto podría aportar en el mejor
+caso. Se corrigieron las predicciones guardadas de los tres modelos con
+información perfecta: el volumen calculado con el sensor de profundidad o la
+lista real de ingredientes (solo su presencia, nunca sus gramos), mediante un
+modelo lineal ajustado en validación con validación cruzada por grupos.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Información añadida & MobileNetV2 & DINOv2-S & DINOv2-L \\
+    \midrule
+    Volumen del sensor & $-$0,01 & +0,01 & $-$0,01 \\
+    Ingredientes (presencia, 128 columnas) & $-$0,58 & $-$0,36 & $-$0,25 \\
+    Ingredientes (nutrientes por gramo) & +0,18 & +0,09 & +0,40 \\
+    Volumen + nutrientes & +0,14 & +0,12 & +0,40 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Cota superior con profundidad e ingredientes]{Mejora del PMAE medio
+  en validación (puntos) al corregir las predicciones con información perfecta.
+  Elaboración propia.}
+  \label{tab:cota}
+\end{table}
+
+Ninguna información pasa el umbral (tabla~\ref{tab:cota}). Los ingredientes
+ayudan en grasa, carbohidratos y proteína, no en masa, la misma dirección que
+la ablación de IGSMNet (capítulo~\ref{chap:estado-arte}). El volumen casi no
+aporta, porque los modelos ya estiman la masa mucho mejor que el volumen (PMAE
+de masa del 32,4\,\% con solo el volumen, frente al 10,6--15,3\,\% de los
+modelos).
+
+Promediar la predicción sobre las 8 simetrías del recorte cambia la validación
+entre $-0{,}34$ y $+0{,}23$ puntos, con 8 inferencias por foto. Promediar los
+tres modelos entrenados con distintas semillas mejora entre 0,4 y 0,9 puntos,
+con el triple de latencia.
+
+\section{Entrenamiento con otros conjuntos}
+\label{sec:anexo-unificado}
+
+La tabla~\ref{tab:nvreal} amplía la sección~\ref{sec:res-unificado} con
+DINOv2-S destilado. NutritionVerse-Real aporta 624 fotos de 158 platos, que se
+repiten cuatro veces por época para que pesen como Nutrition5k; la época se
+elige siempre con la validación de Nutrition5k. MobileNetV2 con OmniFood8K pasa
+de 24,71 a 25,90 en esa validación.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Modelo & Datos de entrenamiento & Val. N5k & Test N5k & Val. NV-Real \\
+    \midrule
+    DINOv2-L & Nutrition5k & 19,27 & 17,20 & 78,5 \\
+             & + OmniFood8K & 19,70 & 16,40 & 74,1 \\
+             & + OmniFood8K + NV-Real & 19,40 & 16,87 & 14,1 \\
+    DINOv2-S destilado & Nutrition5k & 21,03 & 18,03 & 84,4 \\
+             & + OmniFood8K & 21,48 & 18,42 & 82,9 \\
+             & + OmniFood8K + NV-Real & 22,37 & 18,59 & 18,6 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Entrenamiento con NutritionVerse-Real]{PMAE medio (\%) con la
+  semilla 0. Val.\ NV-Real son las 265 fotos (67 platos) de validación de
+  NutritionVerse-Real. Elaboración propia.}
+  \label{tab:nvreal}
+\end{table}
+
+Las cifras de los conjuntos externos son optimistas. La prueba oficial de
+OmniFood8K comparte raciones pesadas con su entrenamiento, y los 67 platos de
+validación de NutritionVerse-Real están formados solo por raciones (alimento y
+peso) que aparecen en platos de entrenamiento, recombinadas.
+
+\section{Modelos de visión y lenguaje}
+\label{sec:res-vlm}
+
+Como referencia sin entrenamiento, GPT-6 Luna \pendiente{cita: OpenAI, GPT-6
+Luna} recibió el mismo recorte del plato y una única instrucción en inglés que
+pide las cinco cantidades en JSON. Se usó a través de Codex con una suscripción
+ChatGPT Plus, sin pago por uso; en ese modo responde con las instrucciones de
+sistema de Codex. Respondió los 507 platos de prueba en unos 4,1\,s por plato,
+con un PMAE medio del 42,8\,\% (masa 30,7; calorías 35,7; grasa 51,7;
+carbohidratos 53,1; proteína 42,7). En la validación de NutritionVerse-Real
+obtiene un 58,4\,\%, frente al 62,6\,\% de predecir siempre la mediana y al
+77,9--86,4\,\% de los tres modelos elegidos. Gemini 3.8 Flash \pendiente{cita:
+Google, Gemini 3.8 Flash} no se pudo evaluar en su capa gratuita, limitada a 20
+peticiones al día.
+
+\label{sec:res-smolvlm}
+SmolVLM-500M \pendiente{cita: SmolVLM}, cuantizado a 8 bits y servido con
+llama.cpp \pendiente{cita: llama.cpp}, se probó en el portátil y en la Arduino
+UNO Q. No da las cinco cantidades: describe el plato o copia los ceros del
+ejemplo. Sí nombra ingredientes, pero acierta el 28\,\% de los que nombra y
+encuentra el 10\,\% de los que hay, y añadirlos a las predicciones de los
+modelos no mejora nada. En la placa tarda 36--39\,s por foto, con un pico de
+1,37\,GB de memoria.
+
+\section{Modelos publicados con pesos disponibles}
+\label{sec:res-publicados}
+
+CalorieK \pendiente{cita: CalorieK} (SigLIP2-base, cinco cantidades, entrenado
+con fotogramas laterales de los platos de entrenamiento oficiales) y
+CalorieCLIP \pendiente{cita: CalorieCLIP} (CLIP ViT-B/32, solo calorías,
+entrenado con imágenes de Nutrition5k sin indicar cuáles) se ejecutaron tal
+como se publican sobre el mismo recorte (tabla~\ref{tab:publicados}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{PMAE medio} & \multicolumn{3}{c}{PMAE de calorías} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    Modelo & N5k & NV-Real & OmniFood8K & N5k & NV-Real & OmniFood8K \\
+    \midrule
+    Línea base & 73,3 & 72,6 & 55,1 & 65,9 & 73,4 & 39,4 \\
+    MobileNetV2 & 22,4 & 86,4 & 61,2 & 18,1 & 87,5 & 66,5 \\
+    DINOv2-S & 19,2 & 84,2 & 67,9 & 15,8 & 85,0 & 73,6 \\
+    DINOv2-L & 17,0 & 77,9 & 64,4 & 14,3 & 79,3 & 72,3 \\
+    GPT-6 Luna & 42,8 & 58,4 & -- & 35,7 & 53,8 & -- \\
+    CalorieK & 37,9 & 72,2 & 53,5 & 32,1 & 74,5 & 55,4 \\
+    CalorieCLIP & -- & -- & -- & 19,7$^{a}$ & 68,0 & 46,3 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Modelos publicados frente a los de este trabajo]{PMAE (\%) en la
+  prueba de Nutrition5k, la validación de NutritionVerse-Real y la prueba de
+  OmniFood8K. Los modelos de este trabajo están entrenados solo con Nutrition5k
+  (media de tres semillas); la línea base predice la media de su entrenamiento.
+  $^{a}$ Probablemente ha visto estos platos. Elaboración propia.}
+  \label{tab:publicados}
+\end{table}
+
+En la prueba cenital, CalorieK duplica el error de los modelos elegidos, y su
+error de calorías sube del 24,1\,\% que publica con fotos laterales al
+32,1\,\%: un modelo publicado no se traslada ni entre cámaras del mismo
+comedor. Fuera de Nutrition5k queda al nivel de la línea base. CaLoRAify
+\pendiente{cita: CaLoRAify} no se pudo evaluar, porque no publica el modelo
+ajustado.

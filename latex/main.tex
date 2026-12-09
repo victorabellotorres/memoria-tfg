@@ -18,6 +18,7 @@
 \usepackage{xcolor}
 \usepackage{pdflscape}
 \usepackage{pgfgantt}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[numbers,compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 
@@ -33,13 +34,17 @@
 \setlist{topsep=0.25\baselineskip,itemsep=0pt,parsep=0pt,partopsep=0pt}
 \graphicspath{{figures/}{assets/}}
 
-% Datos de la entrega. Los campos TBD deben confirmarse antes de presentar.
-\newcommand{\thesistitle}{Estimación nutricional de platos a partir de imágenes mediante modelos de aprendizaje profundo: evaluación para su ejecución en dispositivos edge}
+% Marcas para lo que falta. Se ven en el PDF a propósito, para no olvidarlas.
+\newcommand{\pendiente}[1]{\textcolor{red}{[Pendiente: #1]}}
+\newcommand{\tbd}{\textcolor{red}{TBD}}
+
+% Datos de la memoria. Los campos TBD deben confirmarse antes de presentar.
+\newcommand{\thesistitle}{Estimación nutricional de alimentos mediante visión artificial: benchmarking de modelos de aprendizaje profundo y evaluación de su eficiencia en dispositivos Edge}
 \newcommand{\thesisauthor}{Víctor Abelló Torres}
 \newcommand{\thesisdirector}{Sergi Ramírez Mitjans}
 \newcommand{\thesiscodirector}{Dante Conti}
 \newcommand{\geptutor}{Yadira Alejandra Salazar}
-\newcommand{\deliverydate}{12/10/2026}
+\newcommand{\defensedate}{\tbd{} (entre el 19/01/2027 y el 25/01/2027)}
 
 \hypersetup{
   pdftitle={\thesistitle},
@@ -49,8 +54,8 @@
 \begin{document}
 \pagenumbering{gobble}
 
-% Portada específica de la entrega final de GEP. La memoria final utilizará
-% la portada oficial de la FIB disponible en assets/portada.pdf.
+% Portada provisional. La definitiva se genera con el mecanismo oficial de la
+% FIB (art. 12 de la normativa) cuando el título esté registrado.
 \begin{titlepage}
   \centering
   \includegraphics[width=0.32\textwidth]{upc-logo.pdf}\par
@@ -58,16 +63,15 @@
   {\Large\bfseries \thesistitle\par}
   \vspace{1.2cm}
   {\large Trabajo de Fin de Grado\par}
-  {\large Entrega final de GEP\par}
   \vfill
   {\large\thesisauthor\par}
   \vspace{1cm}
   \begin{tabular}{rl}
-    Titulación: & Grado en Ingeniería Informática (Computación) \\
-    Director: & \thesisdirector \\
-    Codirector: & \thesiscodirector \\
-    Tutor de GEP: & \geptutor \\
-    Fecha: & \deliverydate
+    Titulación: & Grado en Ingeniería Informática \\
+    Especialidad: & Computación \\
+    Director: & \thesisdirector{} (\tbd: departamento) \\
+    Codirector: & \thesiscodirector{} (\tbd: departamento) \\
+    Defensa: & \defensedate
   \end{tabular}
   \vfill
   Facultat d'Informàtica de Barcelona\\
@@ -75,6 +79,13 @@
 \end{titlepage}
 
 \pagenumbering{roman}
+\input{frontmatter/resumen}
+\input{frontmatter/resum}
+\input{frontmatter/abstract}
+
+\clearpage
+% Solo capítulos y secciones en el índice, para que no ocupe más de dos páginas.
+\setcounter{tocdepth}{1}
 \tableofcontents
 \clearpage
 \renewcommand{\listfigurename}{Índice de figuras}
@@ -88,14 +99,19 @@
 
 \clearpage
 \pagenumbering{arabic}
-% Entrega final de GEP: concatenación de las entregas 1, 2 y 3.
 \input{chapters/01-introduccion}
 \input{chapters/02-estado-del-arte}
-\input{chapters/03-especificacion-diseno}
-\input{chapters/04-metodologia-rigor}
-\input{chapters/05-planificacion-temporal}
-\input{chapters/06-gestion-economica}
-\input{chapters/06-sostenibilidad-etica}
+\input{chapters/03-objetivos-alcance}
+\input{chapters/04-metodologia}
+\input{chapters/05-datos-protocolo}
+\input{chapters/06-modelos-entrenamiento}
+\input{chapters/07-despliegue}
+\input{chapters/08-resultados}
+\input{chapters/09-adaptacion-federado}
+\input{chapters/10-gestion-proyecto}
+\input{chapters/11-sostenibilidad-etica}
+\input{chapters/12-competencias}
+\input{chapters/13-conclusiones}
 
 \clearpage
 \renewcommand{\bibname}{Referencias bibliográficas}
@@ -105,5 +121,12 @@
 \newcommand*{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
 \bibliographystyle{unsrtnat-doi}
 \bibliography{Tesis}
+
+\appendix
+\input{chapters/anexo-a-planificacion-inicial}
+\input{chapters/anexo-b-presupuesto-inicial}
+\input{chapters/anexo-c-experimentos-complementarios}
+\input{chapters/anexo-d-reproducibilidad}
+\input{chapters/anexo-e-compromiso-etico}
 
 \end{document}

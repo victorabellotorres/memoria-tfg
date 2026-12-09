@@ -128,3 +128,102 @@ entorno de ejecución seleccionados para el experimento.
 En conjunto, los trabajos revisados muestran que la elección de la arquitectura
 y la calidad de los datos influyen en las predicciones, pero no demuestran por sí solos que alguna sea
 adecuada para un dispositivo limitado.
+
+\section{Temas incorporados durante el desarrollo}
+\label{sec:sota-ampliado}
+
+La sección anterior es la revisión entregada en el GEP. Durante el trabajo se
+consultaron además los temas siguientes, que justifican decisiones de los
+capítulos~\ref{chap:datos} a~\ref{chap:federado}.
+
+\subsection{Profundidad e ingredientes en la entrada}
+
+Los mejores resultados publicados en Nutrition5k usan más información que la
+fotografía. IGSMNet combina RGB, profundidad y la lista de ingredientes del
+plato, y obtiene un PMAE medio del 15,0\,\% en su partición. En su ablación, la
+red RGB-D sin ingredientes ya llega al 16,9\,\%; los ingredientes bajan la grasa
+del 22,6 al 19,5\,\% y la proteína del 19,6 al 16,6\,\%, pero empeoran la masa
+del 9,4 al 10,2\,\% \pendiente{cita: Zhang et al. 2025, IGSMNet, tablas 1--2;
+falta en Zotero}. FLAVA usa los ingredientes solo durante el entrenamiento y
+anuncia un 14,43\,\% \pendiente{cita: Feng et al. 2026, FLAVA; solo se ha leído
+el resumen}. Estos métodos necesitan, en el momento de predecir, un sensor de
+profundidad o una lista de ingredientes que una fotografía normal no da.
+
+El protocolo también mueve mucho las cifras. RDINet volvió a entrenar
+DPF-Nutrition con su propia partición y obtuvo un 22,7\,\%, frente al 17,8\,\%
+publicado por sus autores \citep{kuangRDINetDeepLearning2026}.
+
+\subsection{Preentrenamiento, incertidumbre y destilación}
+
+DINOv2 es una familia de transformadores visuales preentrenados sin etiquetas
+sobre un conjunto grande de imágenes \pendiente{cita: Oquab et al., DINOv2;
+falta en Zotero}. Lian ajustó DINOv2 para predecir la masa en Nutrition5k y
+comprobó que la escala en gramos no se transfiere a otros conjuntos de datos:
+en uno de ellos el modelo fue peor que predecir la mediana \pendiente{cita:
+Lian 2026, arXiv:2610.29025, §IV-A; falta en Zotero}.
+
+Los trabajos sobre Nutrition5k suelen dar un único número por método, sin
+semillas ni intervalos \citep{thamesNutrition5kAutomaticNutritional2021}.
+Algunos recientes sí dan intervalos de confianza por \emph{bootstrap}, con
+10.000 remuestreos a nivel de plato \pendiente{citas: Lian 2026, §III-E;
+Rodríguez-Jiménez et al. 2025; faltan en Zotero}. Este trabajo sigue la misma
+idea (sección~\ref{sec:intervalos}).
+
+La destilación entrena un modelo pequeño (alumno) para que imite a uno grande
+ya entrenado (profesor), además de aprender de las etiquetas \pendiente{cita:
+Hinton et al. 2015; falta en Zotero}. En el dispositivo solo se ejecuta el
+alumno, así que su coste no cambia. No se ha encontrado ningún resultado
+publicado de destilación en Nutrition5k.
+
+\subsection{Cuantización y activaciones atípicas}
+
+Cuantizar un modelo es guardar sus pesos y calcular sus activaciones con
+enteros de 8 o 16 bits en lugar de coma flotante, para reducir su tamaño y
+poder usar aceleradores que solo trabajan con enteros. Sun et al. describen en
+modelos de lenguaje y en transformadores visuales unas pocas activaciones
+varios órdenes de magnitud mayores que el resto, que aparecen en posiciones
+fijas, casi no dependen de la entrada y que el modelo necesita; las señalan
+como una dificultad para la cuantización \pendiente{cita: Sun et al. 2024,
+«Massive Activations in Large Language Models», arXiv:2402.17762; leído en
+HTML, comprobar el PDF}. La sección~\ref{sec:niveles} mide ese efecto en los
+modelos de este trabajo.
+
+\subsection{Adaptación de bajo rango y aprendizaje federado}
+\label{sec:sota-federado}
+
+LoRA adapta un modelo ya entrenado sin tocar sus pesos: a cada capa elegida se
+le suma el producto de dos matrices pequeñas, $B \cdot A$, que son lo único que
+se entrena. $B$ empieza en cero, de modo que al principio el modelo es
+exactamente el original \pendiente{cita: Hu et al. 2021, LoRA,
+arXiv:2106.09685}. El adaptador ocupa una fracción del modelo y, después de
+entrenar, se puede sumar a los pesos, así que la inferencia cuesta lo mismo.
+
+El aprendizaje federado entrena un modelo con datos que no salen de quien los
+tiene. En FedAvg, cada cliente entrena en local a partir del modelo global y un
+servidor promedia los pesos resultantes, ponderados por el número de muestras
+\pendiente{cita: McMahan et al. 2017, FedAvg, arXiv:1602.05629}. Cuando los
+clientes tienen datos distintos, sus modelos se separan entre un promedio y el
+siguiente. Para corregirlo se han propuesto, entre otros, un término que acerca
+cada cliente al modelo global (FedProx \pendiente{cita: Li et al. 2020}),
+variables de control (SCAFFOLD \pendiente{cita: Karimireddy et al. 2020}) y
+normalizar cada actualización por los pasos locales del cliente (FedNova
+\pendiente{cita: Wang et al. 2020}). Otras variantes dejan capas sin compartir:
+la cabeza (FedPer \pendiente{cita: Arivazhagan et al. 2019}) o las capas de
+BatchNorm (FedBN \pendiente{cita: Li et al. 2021}). Partir de un modelo
+preentrenado reduce la distancia entre FedAvg y el entrenamiento con todos los
+datos juntos \pendiente{cita: Chen et al. 2023, arXiv:2206.11488}.
+
+Al federar LoRA, promediar $A$ y $B$ por separado no equivale a promediar su
+producto; FFA-LoRA congela $A$ y entrena solo $B$ para que el promedio sea
+exacto \pendiente{cita: Sun et al. 2024, FFA-LoRA, arXiv:2403.12313}. El
+aprendizaje federado no garantiza por sí solo la privacidad, porque las
+actualizaciones pueden filtrar información. La privacidad diferencial a nivel
+de usuario recorta cada actualización y añade ruido al promedio; el trabajo
+que la propone la evalúa con miles de usuarios por ronda \pendiente{cita:
+McMahan et al. 2018, DP-FedAvg, arXiv:1710.06963}.
+
+Estas fuentes se han consultado sobre todo por sus algoritmos, a partir de los
+resúmenes y de las secciones que los definen. \pendiente{revisar los trabajos
+de aprendizaje federado aplicados a estimación nutricional (iLog 2.1 y 2.2),
+vistos solo en resultados de búsqueda.}
+

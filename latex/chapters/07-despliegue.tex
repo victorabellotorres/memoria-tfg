@@ -1,0 +1,312 @@
+\chapter{Despliegue en dispositivos \emph{edge}}
+\label{chap:despliegue}
+
+Este capítulo cubre la conversión, la cuantización y la medida en dispositivo
+de los seis finalistas y de DINOv2-L. Responde a tres preguntas: en qué unidad
+de cómputo hay que ejecutar cada modelo, qué precisión numérica aguanta, y por
+qué. Todas las medidas usan la semilla~0 de cada modelo: la latencia no depende
+de los pesos, y la pérdida por cuantización se mide contra el mismo modelo en
+coma flotante, con los mismos pesos y platos.
+
+\section{Exportación a ONNX}
+
+Cada modelo entrenado se exporta a ONNX con la normalización de la imagen dentro
+del propio modelo. Así el dispositivo solo tiene que recortar el plato,
+reescalar y pasar los píxeles a $[0, 1]$. En el portátil, con onnxruntime, cada
+archivo exportado reproduce el PMAE medio de PyTorch con una diferencia de como
+mucho 0,01 puntos en validación y en prueba; la exportación falla si la
+diferencia supera 0,05. Los archivos ocupan entre 12,3\,MB (MobileNetV2) y
+1.219,5\,MB (DINOv2-L).
+
+El GEP preveía exportar a LiteRT con \texttt{litert-torch}. Se eligió ONNX
+porque el archivo se puede comprobar en el portátil antes de enviarlo a ningún
+dispositivo, y porque el servicio usado para medir en móviles lo convierte
+después a LiteRT o al \emph{runtime} de Qualcomm.
+
+\section{Qualcomm AI Hub y móviles medidos}
+
+El GEP preveía medir en un iPhone~15, pero no hubo acceso a uno. Las medidas se
+hicieron con Qualcomm AI Hub, un servicio que compila, cuantiza y ejecuta
+modelos en móviles reales de su nube \pendiente{cita: documentación de Qualcomm
+AI Hub}. Se usaron cuatro móviles:
+
+\begin{itemize}
+  \item Samsung Galaxy S25 (Snapdragon 8 Elite), gama alta actual;
+  \item Samsung Galaxy S23 (Snapdragon 8 Gen 2), gama alta anterior;
+  \item Snapdragon 7 Gen 4 QRD, un dispositivo de referencia de Qualcomm con un
+  chip de gama media actual;
+  \item Samsung Galaxy A73 5G (Snapdragon 778G), gama media antigua.
+\end{itemize}
+
+La latencia se mide con 100 inferencias sobre entradas aleatorias. El error se
+mide aparte: en cada trabajo el móvil ejecuta el modelo sobre los 278 platos de
+validación y los 507 de prueba, de modo que la pérdida de precisión se mide en
+el propio dispositivo y no se supone.
+
+\section{Unidad de cómputo}
+
+La tabla~\ref{tab:unidad-computo} muestra la latencia de cada modelo en coma
+flotante en la NPU, la GPU y la CPU del Galaxy S25. Todos los modelos se
+compilan y todas sus capas corren en la NPU, donde los seis finalistas tardan
+entre 0,3 y 5\,ms y DINOv2-L 17\,ms. La NPU es entre 7 y 12 veces más rápida que
+la CPU en las CNN y entre 6 y 37 veces en los transformadores. En la GPU solo
+las CNN corren enteras: los transformadores colocan allí unas 20 capas y el
+resto cae a la CPU, así que su latencia de GPU es en la práctica latencia de
+CPU.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Modelo & NPU & GPU & CPU & Capas en la GPU \\
+    \midrule
+    MobileNetV2 & 0,33 & 1,91 & 2,47 & 74 de 74 \\
+    MobileNetV4-Conv-M & 0,49 & 4,48 & 6,02 & 107 de 107 \\
+    MobileNetV4-Hybrid-M & 0,70 & 6,35 & 7,42 & 275 de 275 \\
+    DeiT-Tiny & 1,61 & 10,88 & 10,12 & 19 de 517 \\
+    DINOv2-S & 4,62 & 49,91 & 47,08 & 20 de 518 \\
+    Swin-T & 5,00 & 35,95 & 36,18 & 0 de 720 \\
+    DINOv2-L & 17,13 & 604,98 & 628,28 & 20 de 1.010 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Latencia por unidad de cómputo]{Latencia por imagen (ms) en coma
+  flotante con LiteRT en el Galaxy S25, según la unidad de cómputo, y capas que
+  se ejecutan en la GPU cuando se pide. Elaboración propia.}
+  \label{tab:unidad-computo}
+\end{table}
+
+El GEP partía de que un menor número de parámetros no asegura una menor
+latencia (capítulo~\ref{chap:introduccion}). Con los seis finalistas se
+confirma: DeiT-Tiny tiene menos parámetros que MobileNetV4-Conv-M (5,5 frente a
+8,4 millones) y tarda 1,7 veces más en la CPU y 3,3 veces más en la NPU. Las
+operaciones (MAC) sí ordenan bien los seis modelos en coma flotante: su
+correlación de rangos con la latencia es de 1,00 en la CPU y la GPU y de 0,94
+en la NPU, frente a 0,77--0,83 de los parámetros. Lo que ningún indicador de ese tipo
+anticipa es qué variante cuantizada se puede ejecutar, que es lo que acaba
+decidiendo la latencia real (sección~\ref{sec:compatibilidad}).
+
+\section{Cuantización}
+\label{sec:cuantizacion}
+
+Cada variante se compara con el modelo ONNX en coma flotante. La regla es la
+misma que en el entrenamiento: una variante conserva la precisión si su PMAE
+medio en validación empeora menos de 0,73 puntos. La cuantización se calibró
+con 500 platos de entrenamiento. La tabla~\ref{tab:cuantizacion} resume el
+resultado en la NPU del S25.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Modelo & \shortstack{Coma\\flotante} & \shortstack{int8 por\\defecto} & \shortstack{int8\\\emph{min--max}} & w8a16 & Mixta \\
+    \midrule
+    MobileNetV2 & 0,00 & 11,02 & $\mathbf{-0{,}10}$ & --- & --- \\
+    MobileNetV4-Conv-M & 0,00 & 11,56 & \textbf{0,04} & --- & --- \\
+    MobileNetV4-Hybrid-M & 0,00 & 14,12 & 3,68 & \textbf{0,02} & \textbf{0,18} \\
+    DeiT-Tiny & 0,00 & 10,62 & \textbf{0,12} & --- & --- \\
+    DINOv2-S & 0,01 & 49,74 & 65,07 & \textbf{0,03} & 63,85 \\
+    Swin-T & 4,39 & 16,25 & 8,48 & \textbf{0,06} & 26,57 \\
+    DINOv2-L & 0,05 & 59,64 & 102,80 & \textbf{0,03} & 50,15 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Pérdida de precisión al cuantizar]{Cambio del PMAE medio en
+  validación (puntos) al ejecutar cada variante en la NPU del Galaxy S25,
+  frente al modelo ONNX en coma flotante. En negrita, las variantes
+  cuantizadas que conservan la precisión (menos de 0,73). w8a16 y la precisión
+  mixta solo se probaron en los modelos que perdían con int8. Elaboración
+  propia.}
+  \label{tab:cuantizacion}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Coma flotante en la NPU.} La NPU calcula un modelo en coma
+  flotante con 16 bits (fp16). Conserva el error en todos los modelos menos
+  Swin-T, que pierde 4,4 puntos solo con pesos de 32 bits en LiteRT: con pesos
+  fp16, o con el \emph{runtime} de Qualcomm, no pierde nada.
+  \item \textbf{int8 por defecto.} El rango que AI Hub elige por defecto
+  recorta los valores extremos, y con ellos los platos grandes: en MobileNetV2
+  ninguna salida pasaba de 1,36 veces la media de entrenamiento. Todos los
+  modelos empeoran entre 10 y 60 puntos.
+  \item \textbf{int8 con rango \emph{min--max}.} Conserva la precisión de
+  MobileNetV2, MobileNetV4-Conv-M y DeiT-Tiny, con unas 3,5 veces menos tamaño
+  y entre 1,3 y 1,6 veces menos latencia. En los DINOv2 es peor que el rango
+  por defecto.
+  \item \textbf{Activaciones de 16 bits} (w8a16, con pesos de 8 bits). Conservan
+  la precisión de los cuatro modelos que int8 rompe, con el mismo ahorro de
+  tamaño. La precisión mixta, con una décima parte de las capas en 16 bits,
+  solo arregla MobileNetV4-Hybrid-M.
+\end{itemize}
+
+El \emph{runtime} no cambia el error: el de Qualcomm da la misma precisión que
+LiteRT y es más rápido en los transformadores cuantizados.
+
+\section{Por qué int8 rompe unos modelos y otros no}
+\label{sec:niveles}
+
+La tabla~\ref{tab:cuantizacion} no se explica por la familia: DeiT-Tiny es un
+transformador y aguanta int8, y MobileNetV4-Hybrid-M es una CNN con algunos
+bloques de atención y no. La
+hipótesis de partida, tomada de la literatura, era que unas pocas activaciones
+muy grandes estiran el rango y dejan al resto sin resolución
+(sección~\ref{sec:sota-ampliado}). Para
+comprobarla se midió, en el portátil y en coma flotante, el rango de todas las
+activaciones de cada modelo sobre 16 platos de validación.
+
+La cuantización \emph{min--max} reparte los $2^b - 1$ niveles de $b$ bits entre
+el mínimo y el máximo de cada activación. Se llama aquí \textbf{niveles útiles}
+a los niveles que abarca el 99\,\% central de sus valores. Si casi todos los
+valores caben en uno o dos niveles, la cuantización los vuelve
+indistinguibles. De cada modelo se toma su activación peor tratada.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{niveles-cuantizacion.pdf}
+  \caption[Niveles útiles y pérdida al cuantizar]{(a) Valores de la activación
+  peor tratada de MobileNetV2 y de DINOv2-S, colocados sobre los 255 niveles de
+  int8. (b) Niveles útiles de esa activación frente a la pérdida de PMAE medio
+  en validación medida en la NPU del Galaxy S25, con 8 bits (int8
+  \emph{min--max}) y con activaciones de 16 bits (w8a16). Elaboración propia.}
+  \label{fig:niveles}
+\end{figure}
+
+En MobileNetV2 los valores se reparten sobre 53 niveles
+(figura~\ref{fig:niveles}a). En DINOv2-S, la salida de la rama MLP de su
+quinto bloque tiene un valor máximo de 102 cuando su desviación típica es de
+0,3:
+todo lo demás cae en menos de un nivel. Esa única medida ordena los ocho
+modelos igual que la pérdida medida en el móvil (figura~\ref{fig:niveles}b).
+Con unos 40 niveles o más (MobileNetV2, DeiT-Tiny) no se pierde nada; con
+menos de 6 (Swin-T, los DINO) el modelo se rompe; y entre 10 y 12 niveles está la zona
+dudosa, donde MobileNetV4-Conv-M aguanta y MobileNetV4-Hybrid-M pierde 3,7
+puntos.
+
+La misma medida explica los 16 bits, que multiplican los niveles por 257.
+DINOv2-S y DINOv2-L pasan de menos de un nivel a más de 130 y recuperan la
+precisión. DINOv3-L no: arrastra desde su primer bloque un valor de unos
+156.000 en un \emph{token} de registro, que viene de los pesos preentrenados y
+no depende de la imagen, y con 16 bits se queda en 1,8 niveles. Es el único
+modelo que falla también con w8a16 (47,8 puntos), y además supera el máximo de
+fp16 (65.504), así que no dio salidas válidas en la NPU con ninguna variante y
+se descartó. La referencia grande pasó a ser DINOv2-L, que empata con él en
+validación.
+
+La relación es descriptiva: son ocho modelos, las activaciones se han medido
+en PyTorch y no en el grafo que cuantiza AI Hub, y la zona dudosa indica que
+no es lo único que cuenta. Pero da un criterio barato, que se calcula en menos
+de un minuto por modelo y sin ningún móvil, para saber de antemano si un modelo necesitará
+activaciones de 16 bits.
+
+\section{Qué necesita cada modelo en cada dispositivo}
+\label{sec:compatibilidad}
+
+Para cada modelo y dispositivo se toma la variante más rápida que conserva la
+precisión y corre entera en la NPU (figura~\ref{fig:compatibilidad}). El error
+medido en cada móvil coincide con el del S25 con una diferencia de menos de
+0,1 puntos.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.97\textwidth]{compatibilidad.pdf}
+  \caption[Qué necesita cada modelo en cada dispositivo]{Latencia por imagen de
+  la variante más rápida que conserva la precisión en cada dispositivo. El
+  color indica qué precisión numérica hace falta para usar la NPU; en gris, el
+  modelo solo corre en la CPU. Una raya indica que no hay ninguna variante
+  precisa medida. Elaboración propia.}
+  \label{fig:compatibilidad}
+\end{figure}
+
+La figura se lee por columnas. En las NPU de gama alta un modelo puede quedarse
+en coma flotante. En las de gama media, los modelos en coma flotante casi no
+usan la NPU: en el 7 Gen 4 y en el A73 solo una de las 74 capas de MobileNetV2
+se ejecutó en ella, y el resto cayó a la CPU. Hay que cuantizar para
+aprovecharla, y entonces manda la sección~\ref{sec:niveles}: en el 7 Gen 4 los
+cuatro modelos que necesitan 16 bits los tienen, y en el A73, donde las
+variantes de 16 bits fallan al cargarse, se quedan sin NPU. Por filas, MobileNetV2 y MobileNetV4-Conv-M son los
+únicos que van en int8 por debajo de 2\,ms en los cuatro móviles. El archivo
+compilado ocupa entre 3,5\,MB (MobileNetV2 en int8) y 1.218\,MB (DINOv2-L en
+coma flotante); los tamaños están en la tabla~\ref{tab:error-coste}.
+
+\section{Memoria}
+
+AI Hub da en el S25 el pico de memoria de la primera carga del modelo en la
+NPU: 96--105\,MB para MobileNetV2, 148--158\,MB para DINOv2-S y
+1.347--1.357\,MB para DINOv2-L, con las variantes de la
+figura~\ref{fig:compatibilidad}. Siempre queda por encima del tamaño del
+archivo, así que es el valor que hay que mirar para saber si un modelo cabe. AI
+Hub solo lo describe como una cota estimada, así que se lee como un valor
+aproximado. La primera carga de DINOv2-L en la NPU tarda además unos 38\,s,
+frente a menos de 1,2\,s en MobileNetV2 y DINOv2-S.
+
+\section{Modelos elegidos}
+\label{sec:modelos-elegidos}
+
+Con el error de validación (capítulo~\ref{chap:modelos}) y las medidas de este
+capítulo se eligieron tres modelos, uno por punto del compromiso entre error y
+coste:
+
+\begin{itemize}
+  \item \textbf{MobileNetV2}, el ligero. MobileNetV4-Conv-M y DeiT-Tiny
+  empatan con él en error, pero son más lentos. MobileNetV4-Hybrid-M era 0,94
+  puntos mejor, pero no tiene ninguna variante cuantizada precisa en el A73.
+  \item \textbf{DINOv2-S}, el de equilibrio. Swin-T empata con él, pero es más
+  lento y en gama media necesita activaciones de 16 bits.
+  \item \textbf{DINOv2-L}, el más preciso. Se aceptó porque su ejecución en los
+  móviles conserva la precisión en los cuatro, aunque en el A73 solo en la CPU.
+\end{itemize}
+
+El capítulo~\ref{chap:resultados} da los resultados en prueba de los seis
+finalistas y analiza con más detalle estos tres.
+
+\section{Demostrador en Arduino UNO Q}
+\label{sec:demostrador}
+
+El demostrador previsto como opcional en el GEP se hizo en una placa Arduino UNO
+Q, que es además el único dispositivo \emph{edge} propio en el que se ha medido.
+Según la ficha de Arduino, la placa lleva un Qualcomm Dragonwing QRB2210 con
+cuatro núcleos Cortex-A53, y 2 o 4\,GB de memoria según la variante
+\pendiente{cita: ficha técnica de Arduino UNO Q}. La usada es la de 4\,GB. No
+se ha encontrado documentación que permita usar su GPU o su NPU desde ONNX, así
+que los modelos corren en la CPU con ONNX Runtime, en coma flotante.
+
+La placa sirve una página web por su propia red WiFi. Quien se conecta puede
+hacer una foto con la cámara de la placa, subir una desde su móvil o elegir uno
+de los doce platos de prueba de Nutrition5k, con su valor real. La página
+muestra los cinco valores que predice cada modelo, el tiempo que ha tardado la
+placa, los pasos del preprocesado y un mapa de las zonas de la imagen que más
+pesan en la predicción. El preprocesado es el mismo que en el entrenamiento
+(sección~\ref{sec:vista-recorte}). Las fotos se analizan en memoria y no se
+guardan. Además de los platos de prueba, la página ofrece ejemplos de los
+límites medidos en el capítulo~\ref{chap:resultados}: los platos que fallan
+todos los modelos, fotos de las otras dos cámaras para comparar un modelo de
+Nutrition5k con uno entrenado con ellas, y un control que acerca la foto para
+ver cómo sube la masa predicha.
+
+Sobre los 507 platos de prueba, la placa da las mismas predicciones que el
+portátil para todos los modelos medidos (diferencia máxima del 0,0024\,\% de la
+media), y por tanto el mismo error. La última columna de la
+figura~\ref{fig:compatibilidad} da la latencia de los finalistas (mediana de 30
+repeticiones, cuatro hilos). En la CPU de la placa y en coma flotante,
+MobileNetV2 tarda 68\,ms, frente a 0,25--1,03\,ms en las NPU de los móviles con
+int8; entre dos mediciones la mediana varió entre 68 y 78\,ms. Los doce
+\emph{backbones} responden en menos de un segundo, desde los 41\,ms de
+MobileNetV4-Conv-S hasta los 779\,ms de DINOv2-S, y cargar un modelo ocupa
+entre 45 y 200\,MB. Sin acelerador, el orden por coste es el de las operaciones
+del modelo, y entre los rápidos MobileNetV4-Hybrid-M da el menor error por
+debajo de 200\,ms.
+
+DINOv2-L también cabe en la placa de 4\,GB: su archivo ocupa 1,2\,GB y, al
+cargarlo, el proceso llega a 2,0\,GB. Con el mismo banco de pruebas tarda
+12\,s en cargarse y 9,4\,s por foto, unas 140 veces más que MobileNetV2, y da
+el mismo error que en su entrenamiento (17,20\,\%). Desde la página web tarda
+entre 10,5 y 13,9\,s por foto, y el servidor lo ejecuta siempre solo.
+\pendiente{montaje de la cámara cenital y prueba con platos pesados propios.}
+
+\section{Síntesis}
+
+Los siete modelos se ejecutan en un móvil, pero no todos en cualquier móvil ni
+con cualquier precisión. Lo que decide es el rango de sus activaciones, que se
+puede medir antes de desplegar, y la generación de la NPU. Con esos resultados
+y el error de validación se eligieron tres modelos; el
+capítulo~\ref{chap:resultados} mide su error en prueba y lo cruza con el coste.

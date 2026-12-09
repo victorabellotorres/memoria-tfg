@@ -1,0 +1,114 @@
+\chapter{Metodología y rigor}
+\label{chap:metodologia}
+
+Las dos primeras secciones recogen la metodología definida en el GEP. Las
+siguientes explican cómo se concretó durante el trabajo.
+
+\section{Metodología de trabajo}
+
+Se aplicará un enfoque ágil, iterativo e incremental, adaptado al desarrollo
+individual de este TFG. El primer ciclo establecerá las bases del proyecto y
+producirá un producto mínimo viable (MVP) del flujo experimental: preparación
+de los datos, ejecución de una línea base y obtención de predicciones y
+métricas. Los ciclos posteriores incorporarán o ajustarán modelos a partir de
+los resultados y las conclusiones de la iteración anterior. Cada incremento se
+contrastará con los objetivos definidos y el proceso se repetirá hasta cubrir
+satisfactoriamente el alcance. Este enfoque encaja con el carácter experimental
+del trabajo, pues la evaluación de los modelos orientará las decisiones
+posteriores.
+
+La planificación se gestionará mediante un tablero Kanban en Notion. Cada tarea
+indicará su objetivo, prioridad y criterio de finalización, y avanzará por los
+estados pendiente, en curso y terminada. Al cerrar cada iteración se revisará el
+trabajo completado y se priorizarán las tareas siguientes. Git mantendrá la
+trazabilidad de los cambios en el código y en la memoria.
+
+El código se desarrollará de forma modular, separando las responsabilidades de
+preparación de datos, definición de modelos, ejecución de experimentos y
+evaluación. Se seguirán principios de arquitectura limpia para facilitar la
+incorporación y comparación de componentes durante las iteraciones.
+
+\section{Seguimiento y rigor}
+
+Se probarán la preparación de datos y las métricas, y se conservarán las
+configuraciones, predicciones y resultados por experimento. Estos registros y
+las tareas permitirán verificar las entregas y el cumplimiento de cada
+objetivo: predicción de las cinco variables, comparación con la línea base y
+medición del coste en el entorno definido. El progreso se revisará con la
+dirección según su disponibilidad. Los modelos se elegirán sin consultar la
+prueba final; se documentarán fallos y límites de los datos.
+
+\section{Aplicación durante el proyecto}
+
+El primer ciclo dejó listo el flujo mínimo de punta a punta: preparación de los
+datos, línea base, predicciones y métricas. Los ciclos siguientes añadieron
+modelos o cambios de receta según lo que había salido en el anterior. Cada
+cambio se probó primero con un subconjunto piloto de los datos, en el portátil,
+antes de lanzarlo completo en una GPU alquilada.
+
+Cada ejecución deja en su carpeta la configuración (con el \emph{commit} del
+código), el historial por época, los pesos del mejor punto y las predicciones de
+validación y prueba, de modo que cualquier tabla se puede volver a calcular sin
+entrenar. Los entrenamientos se lanzan siempre desde un \emph{notebook} de
+experimentos, y los resultados se leen desde otro \emph{notebook} de resultados.
+Las decisiones importantes, con su fecha y su motivo, se han ido anotando a
+medida que se tomaban, junto con las medidas que las justificaban.
+\pendiente{herramienta de seguimiento de tareas usada en la práctica y
+frecuencia real de las reuniones con la dirección.}
+
+\section{Selección por etapas}
+
+Probar todas las combinaciones de modelo y receta era inviable, así que los
+factores se fijaron uno a uno, empezando por los que más cambiaban el error. La
+figura~\ref{fig:embudo} resume el recorrido: cada etapa fija una decisión y
+reduce el número de modelos que pasan a la siguiente.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      node distance=0.22cm,
+      etapa/.style={draw=black!40, rounded corners=2pt, align=center,
+                    font=\footnotesize\hyphenpenalty=10000\exhyphenpenalty=10000,
+                    text width=2.42cm, minimum height=1.8cm, inner sep=2.5pt},
+      extra/.style={etapa, draw=black!40, dashed, text width=3.9cm, minimum height=1.1cm},
+      flecha/.style={-{Latex[length=1.7mm]}, black!55}]
+    \node[etapa] (cabeza) {\textbf{1. Cabeza}\\12 \emph{backbones}\\congelados\\150 cabezas};
+    \node[etapa, right=of cabeza] (fondo) {\textbf{2. Ajuste fino}\\12 \emph{backbones}\\4 profundidades\\36 ejecuciones};
+    \node[etapa, right=of fondo] (final) {\textbf{3. Finalistas}\\6 modelos\\3 semillas\\38 cambios};
+    \node[etapa, right=of final] (movil) {\textbf{4. Despliegue}\\7 modelos\\4 móviles, 1 placa\\8 variantes};
+    \node[etapa, right=of movil, fill=black!6] (elegidos) {\textbf{5. Elegidos}\\3 modelos\\prueba con\\intervalos};
+    \node[extra, below=0.55cm of movil.south east, anchor=north east] (fuera) {\textbf{Fuera de Nutrition5k}\\2 conjuntos externos};
+    \node[extra, right=of fuera] (fed) {\textbf{LoRA y federado}\\174 ejecuciones};
+    \draw[flecha] (cabeza) -- (fondo);
+    \draw[flecha] (fondo) -- (final);
+    \draw[flecha] (final) -- (movil);
+    \draw[flecha] (movil) -- (elegidos);
+    \draw[flecha] (elegidos.south) |- ([yshift=-0.2cm]elegidos.south) -| (fuera.north);
+    \draw[flecha] (fuera) -- (fed);
+  \end{tikzpicture}
+  \caption[Recorrido experimental]{Recorrido experimental. En línea continua,
+  las etapas planificadas en el GEP; en discontinua, las extensiones. Las
+  decisiones de las etapas 1 a 4 se toman en validación, y la prueba solo se usa
+  en la etapa 5. Elaboración propia.}
+  \label{fig:embudo}
+\end{figure}
+
+Todas las decisiones se toman con el error en validación. El conjunto de prueba
+solo se informa y nunca se usa para elegir.
+
+\section{Cuándo una diferencia cuenta}
+\label{sec:umbral}
+
+Entrenar el mismo modelo con otra semilla cambia su error. Para no tomar ruido
+por mejora, se fijó un umbral a partir de los finalistas entrenados con las
+semillas 0, 1 y 2. La desviación típica entre semillas, agrupada sobre los
+modelos, fue de 0,45 puntos de PMAE medio (la métrica se define en la
+sección~\ref{sec:metricas}). La diferencia entre dos medias de
+tres semillas tiene una desviación típica de $0{,}45\sqrt{2/3}$, y el umbral es
+el doble de ese valor:
+\[
+  2 \times 0{,}45 \times \sqrt{2/3} \approx 0{,}73 \text{ puntos.}
+\]
+Un cambio se adopta si mejora la validación en más de 0,73 puntos. Si no llega,
+se queda la opción más sencilla. Los cambios de receta se criban primero con la
+semilla~0, y solo los que pasan reciben las semillas~1 y~2.

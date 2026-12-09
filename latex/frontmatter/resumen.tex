@@ -1,4 +1,38 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-TBD
+Este trabajo estudia cómo estimar la masa, las calorías, las grasas, los
+carbohidratos y las proteínas de un plato a partir de una sola fotografía
+cenital, y cuánto cuesta hacerlo en un dispositivo con recursos limitados. Con
+un mismo protocolo sobre Nutrition5k se comparan una línea base que predice
+la media, doce modelos preentrenados de cuatro familias y dos modelos grandes de
+referencia, con tres semillas y un umbral explícito para separar una mejora del
+ruido.
+
+Se eligen tres modelos: MobileNetV2 (ligero), DINOv2-S (equilibrio) y DINOv2-L
+(precisión). En prueba obtienen un PMAE medio del 22,37\,\%, el 19,15\,\% y el
+17,02\,\% (media de tres semillas), frente al 73,27\,\% de la línea base.
+Destilar las representaciones de DINOv2-L en DINOv2-S baja su error al
+18,33\,\% sin cambiar su coste. El error que queda es del plato y no del
+modelo: entre el 80 y el 85\,\% de su variabilidad depende de qué plato es, y
+en los platos que fallan todos los modelos parte de la comida no se ve.
+
+Los seis finalistas y DINOv2-L se exportan a ONNX y se cuantizan y miden en
+cuatro móviles con procesador Snapdragon mediante Qualcomm AI Hub, con el error
+medido en el propio dispositivo. En un Galaxy S25, MobileNetV2 en int8 tarda
+0,25\,ms por imagen en la NPU y DINOv2-L, en coma flotante, 17,1\,ms, sin
+perder precisión. Que un modelo aguante la cuantización no depende de su
+familia, sino del rango de sus activaciones: una medida hecha en el portátil
+ordena los modelos igual que la pérdida medida en el móvil. En los
+móviles de gama media solo los modelos cuantizados aprovechan la NPU. En una
+placa Arduino UNO Q, sin acelerador, MobileNetV2 tarda 68\,ms por foto.
+
+Fuera de Nutrition5k los modelos fallan más que una constante (78--86\,\% en
+las fotos de móvil de NutritionVerse-Real), porque leen la masa del tamaño
+aparente del plato: reencuadrar la foto corrige la escala, pero no el orden de
+los platos. Aprenden otra cámara cuando ven fotos etiquetadas de ella. Como extensión se estudia cómo adaptarlos sin reunir
+esas fotos, con adaptadores LoRA y aprendizaje federado. LoRA iguala al ajuste
+del modelo completo enviando entre 3 y 13 veces menos datos. Con cientos de
+fotos por cliente basta un adaptador por cliente. Con unas 80 fotos por usuario
+hace falta federarlo, y el error baja del 51--54\,\% al 23\,\% (DINOv2-S) y al
+28\,\% (MobileNetV2).

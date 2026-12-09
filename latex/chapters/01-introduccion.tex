@@ -8,9 +8,11 @@ Informática de la Facultat d'Informàtica de Barcelona, dentro de la especialid
 de Computación. El proyecto se sitúa en los ámbitos de la inteligencia
 artificial y la visión por computador.
 
-Su tema principal es el estudio de modelos de visión por computador
-capaces de estimar las propiedades nutricionales a partir de imágenes de platos de comida, evaluando el error, la complejidad,
-la latencia y otros factores.
+Su tema es la comparación de modelos de visión por computador que estiman las
+propiedades nutricionales de un plato a partir de una fotografía, midiendo a la
+vez su error y su coste de ejecución en dispositivos con recursos limitados.
+Por eso el título habla de \emph{benchmarking} de modelos de aprendizaje
+profundo y de su eficiencia en dispositivos \emph{edge}.
 
 El resultado del modelo debe interpretarse como una estimación experimental, no como un consejo médico.
 
@@ -160,3 +162,56 @@ por el proyecto:
   \item[Proveedores de datos.] Mantienen los conjuntos de datos de los que
   dependen el entrenamiento y la evaluación.
 \end{description}
+
+\section{Preguntas y contribuciones}
+\label{sec:contribuciones}
+
+Esta sección y la siguiente se escribieron al cerrar el trabajo. La pregunta de
+investigación del capítulo~\ref{chap:alcance} se ha abordado como tres
+preguntas encadenadas:
+
+\begin{description}[leftmargin=0.45cm,labelindent=0cm,itemsep=0.1\baselineskip]
+  \item[Qué.] ¿Cuánto fallan y cuánto cuestan, en dispositivos reales, modelos
+  de familias y tamaños distintos entrenados con un mismo protocolo?
+  \item[Por qué.] ¿Qué explica las diferencias: por qué unos modelos aguantan la
+  cuantización y otros no, y de dónde sale el error que queda?
+  \item[Para qué.] ¿Qué modelo conviene en cada dispositivo, y cómo se adapta a
+  una cámara que no ha visto?
+\end{description}
+
+Las contribuciones son las siguientes:
+
+\begin{enumerate}
+  \item Una comparación de doce \emph{backbones} con receta, particiones y
+  métricas comunes, tres semillas y un umbral explícito para separar una mejora
+  del ruido (capítulos~\ref{chap:datos} y~\ref{chap:modelos}).
+  \item El error de siete modelos medido en el propio dispositivo, en cuatro
+  móviles y una placa, con ocho variantes de precisión y \emph{runtime}, y un mapa de qué necesita
+  cada modelo en cada dispositivo (capítulo~\ref{chap:despliegue}).
+  \item Una explicación medible de por qué la cuantización rompe unos modelos y
+  otros no: los niveles útiles que le quedan a la activación peor tratada, que
+  ordenan los modelos igual que la pérdida medida en el móvil
+  (sección~\ref{sec:niveles}).
+  \item Un análisis de dónde está el error que queda: es del plato y no del
+  modelo, y los platos que fallan todos los modelos esconden parte de la comida
+  (sección~\ref{sec:analisis-errores}).
+  \item La comprobación de que los modelos leen la masa del tamaño aparente
+  del plato, de modo que con otra cámara pierden la escala y también el orden
+  de los platos, y una receta para adaptarlos con LoRA y aprendizaje federado (sección~\ref{sec:res-unificado} y
+  capítulo~\ref{chap:federado}).
+  \item Varios resultados negativos documentados: cambios de receta,
+  profundidad e ingredientes, optimizadores federados y privacidad diferencial
+  con pocos usuarios.
+\end{enumerate}
+
+\section{Estructura de la memoria}
+
+Los capítulos~\ref{chap:introduccion} a~\ref{chap:metodologia} proceden del
+GEP y se mantienen casi como se entregaron. El núcleo del trabajo ocupa los
+capítulos~\ref{chap:datos} a~\ref{chap:resultados}: datos y protocolo, modelos y
+entrenamiento, despliegue y resultados. El capítulo~\ref{chap:federado}
+desarrolla la extensión principal, la adaptación con LoRA y aprendizaje
+federado. Los capítulos~\ref{chap:gestion} a~\ref{chap:conclusiones} tratan la
+gestión del proyecto, la sostenibilidad, las competencias y las conclusiones.
+Los anexos recogen la planificación y el presupuesto iniciales, los resultados
+por semilla, las pruebas complementarias y la reproducibilidad.

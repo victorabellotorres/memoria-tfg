@@ -1,0 +1,199 @@
+\chapter{Análisis de sostenibilidad e implicaciones éticas}
+\label{chap:sostenibilidad}
+
+\begingroup
+\normalsize
+\setstretch{1.05}
+\setlength{\parskip}{0.3\baselineskip}
+
+Este capítulo sigue la guía de la UPC para el análisis de sostenibilidad e
+implicaciones éticas de los trabajos finales
+\pendiente{cita: guía UPC de sostenibilidad, 28/06/2023}. Las secciones de
+autoevaluación y de las tres dimensiones parten del GEP y se han actualizado con
+lo medido; las de ética y de los Objetivos de Desarrollo Sostenible (ODS) son
+nuevas.
+
+\section{Autoevaluación}
+
+Tras realizar la encuesta del proyecto EDINSOST, he podido identificar mis
+puntos fuertes y débiles en las competencias medidas.
+
+Mi punto más fuerte es el uso eficiente de los recursos. Este TFG trata
+precisamente el compromiso entre precisión y coste computacional, y durante el
+grado he aprendido a razonar sobre complejidad, memoria y tiempo de ejecución.
+Sé reutilizar modelos preentrenados y datos públicos, y soy consciente del
+coste energético de entrenar modelos grandes. También sé situar un problema
+técnico en su contexto social: en este caso, la dificultad de registrar la dieta y su
+relación con la salud pública.
+
+Mis puntos débiles están en la cuantificación y en la práctica. Identifico de
+forma cualitativa los impactos ambientales y sociales, pero no domino métodos
+para medirlos, como la huella de carbono del entrenamiento, porque no he
+participado en proyectos reales que lo requirieran. Del mismo modo, reconozco
+los riesgos éticos de un sistema de estimación nutricional (privacidad, sesgo
+de los datos y uso como consejo médico), pero no los he gestionado con
+usuarios reales, ya que este proyecto investiga modelos y no crea un producto.
+
+En este TFG mediré el cómputo empleado para estimar el impacto ambiental del
+entrenamiento y documentaré los límites y riesgos del modelo, para evitar que
+se use como herramienta clínica. Así trabajaré mis puntos débiles en
+sostenibilidad.
+
+\section{Dimensión económica}
+
+El presupuesto inicial del proyecto (anexo~\ref{app:presupuesto-inicial})
+asciende a 13\,008,52\,€, y el 73\,\% corresponde a mis horas de trabajo. Considero que es
+un coste adecuado, ya que los recursos materiales se limitan a mi portátil,
+software gratuito, cómputo alquilado solo cuando hace falta y un espacio de
+trabajo. Si hubiera que reducirlo, el ahorro vendría sobre todo de las horas:
+una búsqueda de hiperparámetros más acotada o probar menos modelos reduciría
+tanto mi tiempo como el gasto en cómputo.
+
+Al revisar el estado del arte, he visto que las aplicaciones que estiman
+nutrientes a partir de fotografías no publican su coste de ejecución, aunque su
+arquitectura lo condiciona. Cal AI usa modelos de Anthropic y OpenAI
+\citep{PhotoCalorieApp}, por lo que cada fotografía implica una
+inferencia en servidores externos. MyFitnessPal, en cambio, se basa en el kit de
+Passio \citep{MyFitnessPalNutritionAI}, que puede ejecutar los modelos en el
+propio dispositivo \citep{PassioConfigurationClassNutrition_ai} o en un servidor. Creo
+que ejecutar un modelo ligero en el móvil es la opción más sostenible
+económicamente: elimina el coste por predicción y el de mantener un servidor
+de inferencia, que es elevado con los modelos grandes accesibles por API.
+Además, el coste deja de crecer con el número de usuarios. A cambio, el modelo
+puede perder precisión, y es justamente lo que este trabajo quiere cuantificar.
+
+\section{Dimensión ambiental}
+
+Considero que la realización de este proyecto tiene un impacto ambiental
+reducido. El consumo de mi portátil está acotado a un máximo de 35,1\,kWh
+durante las 540 horas (potencia máxima de su cargador, 65\,W, por 540\,h), y el impacto principal es el de las GPU en la nube.
+Las fases de los experimentos finales con horas anotadas suman unas 33 horas de
+GPU y 4 de CPU (tabla~\ref{tab:coste-gpu}), casi siempre con una RTX~4090.
+\pendiente{horas totales de GPU, incluidas las fases sin horas anotadas, y
+energía estimada con la potencia de la GPU.} Para minimizarlo reutilizo recursos que ya existen: un
+conjunto de datos público (Nutrition5k), pesos preentrenados en ImageNet en
+lugar de entrenar desde cero y el portátil que ya tenía. Además, pruebo cada
+experimento con una pequeña parte de los datos antes de lanzarlo completo, no
+repito ejecuciones ya terminadas y acoto la búsqueda de configuraciones.
+
+Indirectamente, el proyecto también podría beneficiar al medio ambiente. Un
+modelo ligero ejecutado en el dispositivo no necesita enviar cada imagen a un
+servidor, por lo que espero que consuma bastante menos energía que la
+inferencia en un centro de datos, sobre todo frente a modelos grandes. No
+mediré el consumo de esas alternativas, pero sí el tamaño, la latencia y la
+memoria de los modelos, que dan una idea de su coste energético.
+
+\section{Dimensión social}
+
+En el plano personal, este TFG me permite aprender a diseñar un protocolo
+experimental riguroso, a entrenar y comparar modelos de visión entendiendo sus
+arquitecturas y a desplegarlos en entornos con recursos limitados. También me
+permite planificar y documentar un proyecto de investigación de principio a
+fin, algo que considero muy valioso para mi futuro profesional.
+
+En cuanto a la sociedad, la prevalencia de la obesidad en adultos se ha más que
+duplicado desde 1990 \citep{ObesityOverweight}, y registrar la dieta a mano es
+costoso y propenso a omisiones y errores de porción
+\citep{whittonSystematicReviewExamining2022}. Estimar los nutrientes a partir
+de una fotografía podría facilitar ese seguimiento y, si la inferencia es
+local, evitaría enviar imágenes de las comidas a terceros. Considero que existe
+una necesidad real: hay interés por la alimentación saludable~\citep{2025EurobarometerFood2025}
+y aplicaciones comerciales que ofrecen esta
+función \citep{HowUseMeal2026,Healthify,CalAIFood}, pero su exactitud no es
+pública. Una comparación abierta como la de este trabajo aporta evidencia sobre
+el compromiso entre error y coste.
+
+\section{Matriz de sostenibilidad}
+
+La tabla~\ref{tab:matriz-sostenibilidad} resume el análisis con la matriz de la
+guía: las tres dimensiones frente al desarrollo del trabajo, la ejecución del
+proyecto (el uso de un modelo así) y los riesgos y limitaciones.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2cm}
+                               >{\raggedright\arraybackslash}X
+                               >{\raggedright\arraybackslash}X
+                               >{\raggedright\arraybackslash}X}
+    \toprule
+     & Desarrollo del TFG & Ejecución & Riesgos y limitaciones \\
+    \midrule
+    Ambiental & GPU alquiladas por horas, pruebas piloto antes de cada fase,
+    pesos preentrenados. Horas totales: \tbd. & Inferencia local en el móvil,
+    de 0,25 a 17,1\,ms por imagen en un S25. & Repetir entrenamientos por
+    cambios de diseño; el paso a la vista cenital obligó a repetirlos todos. \\
+    \addlinespace
+    Económica & Coste de GPU por fase en la tabla~\ref{tab:coste-gpu}; AI Hub
+    gratuito. & Sin coste por predicción ni servidor de inferencia. & Un modelo
+    más preciso cuesta más latencia y tamaño (tabla~\ref{tab:error-coste}). \\
+    \addlinespace
+    Social & Comparación abierta del error y del coste, con intervalos de
+    confianza. & Registro de la dieta más sencillo, sin enviar fotos a
+    terceros. & Errores grandes en algunos platos; datos de un único comedor. \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Matriz de sostenibilidad]{Matriz de sostenibilidad del trabajo.
+  Elaboración propia a partir de la guía de la UPC.}
+  \label{tab:matriz-sostenibilidad}
+\end{table}
+
+\section{Implicaciones éticas}
+
+\subsection{Qué necesidad atiende y quién la ha definido}
+
+El trabajo responde a la dificultad de registrar a mano lo que se come
+\citep{whittonSystematicReviewExamining2022}. La necesidad la he definido yo, a
+partir de la literatura y de las aplicaciones comerciales que ya ofrecen esta
+función \citep{HowUseMeal2026,Healthify,CalAIFood}, y se ha concretado con la
+dirección. \pendiente{confirmar si se ha consultado a usuarios o a
+profesionales de la nutrición.}
+
+\subsection{Consecuencias más allá de las previstas}
+
+\begin{itemize}
+  \item \textbf{Errores en platos concretos.} El error medio es bajo, pero
+  algunos platos fallan mucho (figura~\ref{fig:dificiles}). Si alguien usara
+  la estimación para decidir cuánto come, un error grande en un plato podría
+  confundirle. Por eso la salida debe presentarse como una estimación
+  experimental, no como un consejo médico ni nutricional.
+  \item \textbf{Sesgo de los datos.} Nutrition5k sale de los platos de un
+  comedor concreto \citep{thamesNutrition5kAutomaticNutritional2021}. El modelo
+  puede fallar más con cocinas, platos o fotos distintos. El conjunto unificado
+  con OmniFood8K, de cocina china, intenta reducir ese sesgo: el modelo aprende
+  esas fotos cuando están en el entrenamiento, sin empeorar en Nutrition5k, pero
+  sigue fallando con fotos de un tipo que no ha visto
+  (sección~\ref{sec:res-unificado}).
+  \item \textbf{Privacidad.} Una foto de una comida puede revelar hábitos o
+  información de salud. Ejecutar el modelo en el propio dispositivo evita
+  enviarla a terceros. El demostrador recibe fotos por WiFi, las analiza en
+  memoria y no guarda ninguna: no escribe imágenes en disco ni las envía fuera
+  de la placa. Adaptar el modelo a las fotos de cada usuario plantea el mismo
+  problema durante el entrenamiento. El aprendizaje federado evita mover las
+  fotos, pero no garantiza por sí solo la privacidad, y la privacidad
+  diferencial no fue utilizable con ocho usuarios
+  (capítulo~\ref{chap:federado}).
+  \item \textbf{Uso indebido.} El modelo no está validado clínicamente y no
+  debe usarse para pautar dietas, en especial en personas con trastornos de la
+  conducta alimentaria. El demostrador lo indica en su sección de límites,
+  junto al error típico de cada modelo.
+\end{itemize}
+
+\subsection{Código deontológico y compromisos firmados}
+
+En la matrícula se firma el compromiso con el Código Ético de la UPC y con el
+Reglamento General de Protección de Datos; se incluye en el
+anexo~\ref{app:compromiso}. Los datos usados son públicos y se emplean según sus
+licencias: OmniFood8K (CC BY-NC 4.0) y NutritionVerse-Real (CC BY-NC-SA 4.0)
+solo permiten un uso no comercial, que es el de este trabajo.
+\pendiente{licencia de Nutrition5k.}
+
+\section{Objetivos de Desarrollo Sostenible}
+
+El trabajo se puede relacionar con el ODS~3, salud y bienestar: facilitar el
+registro de la dieta podría ayudar a prevenir enfermedades ligadas a la
+alimentación, como la obesidad, cuya prevalencia en adultos se ha más que
+duplicado desde 1990 \citep{ObesityOverweight}. Es una contribución indirecta y
+no se ha medido. \pendiente{meta concreta del ODS~3 y cita de la ONU.}
+
+\endgroup
