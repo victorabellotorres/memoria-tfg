@@ -93,6 +93,26 @@ repositorio oficial. Los 21 platos se quitan del entrenamiento y de la
 validación. Solo dos de ellos están en la partición cenital, ambos en
 entrenamiento, por lo que el conjunto de prueba cenital no cambia.
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{calidad-etiquetas.pdf}
+  \caption[Coherencia de las etiquetas]{(a) Calorías declaradas divididas por
+  las calculadas a partir de los macronutrientes (9, 4 y 4\,kcal por gramo) en
+  los platos de al menos 20\,kcal de Nutrition5k y de los dos conjuntos externos
+  de la sección~\ref{sec:res-unificado}. (b) Los 5.006 platos de los metadatos
+  de Nutrition5k según la suma de los gramos de sus ingredientes dividida por su
+  masa y según su masa, con los 21 excluidos. Elaboración propia.}
+  \label{fig:etiquetas}
+\end{figure}
+
+La figura~\ref{fig:etiquetas}b muestra que los 20 platos que marcan las reglas
+quedan lejos del resto, mientras que el excluido a mano tiene unas etiquetas
+normales y solo se detecta mirando la foto. Fuera de esos casos, las etiquetas
+son coherentes (figura~\ref{fig:etiquetas}a). Las calorías declaradas coinciden
+con las calculadas a partir de los macronutrientes dentro de un $\pm$10\,\% en
+el 81\,\% de los platos de Nutrition5k, en el 99\,\% de los de OmniFood8K y en
+el 94\,\% de los de NutritionVerse-Real.
+
 \section{Particiones y escaneos incrementales}
 \label{sec:particiones}
 

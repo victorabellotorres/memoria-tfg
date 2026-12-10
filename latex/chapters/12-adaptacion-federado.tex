@@ -405,15 +405,52 @@ Juntar las fotos sigue siendo la mejor opción cuando es posible (20,6 y
 
 \section{Coste en el dispositivo y privacidad}
 
-El coste de entrenar se midió en la CPU del portátil, con cuatro hilos y lotes
-de 8 imágenes; no se ha medido en la placa ni en un móvil. LoRA no abarata el
-entrenamiento en el dispositivo. Un paso tarda 469\,ms en MobileNetV2 y 1.152\,ms en
-DINOv2-S, frente a 399 y 1.057\,ms con el modelo completo, y necesita casi la
-misma memoria (unos 1.100\,MB de pico), porque la retropropagación cruza las
-mismas capas y guarda sus activaciones. El ahorro de LoRA está en la
-comunicación y en el almacenamiento. Entrenar solo la cabeza sí es entre 2 y 3
-veces más barato y casi no pide memoria adicional, pero adapta mucho peor
+El coste de entrenar se midió en la CPU del portátil y en la propia placa
+Arduino UNO Q, con cuatro hilos y lotes de 8 imágenes
+(tabla~\ref{tab:coste-entrenar}); no se ha medido en un móvil. En la placa se
+instaló PyTorch para CPU en una carpeta aparte y se ejecutó la misma función de
+medida que en el portátil.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+     & & \multicolumn{2}{c}{Tiempo por paso} & Memoria \\
+    \cmidrule(lr){3-4}
+    Modelo & Entrena & Portátil & Arduino UNO Q & en la placa \\
+    \midrule
+    MobileNetV2 & cabeza & 145\,ms & 2,03\,s & 572\,MB \\
+     & LoRA y cabeza & 469\,ms & 5,95\,s & 1.006\,MB \\
+     & completo & 399\,ms & 5,30\,s & 1.079\,MB \\
+    \addlinespace
+    DINOv2-S & cabeza & 499\,ms & 10,8\,s & 573\,MB \\
+     & LoRA y cabeza & 1.152\,ms & 17,0\,s & 875\,MB \\
+     & completo & 1.057\,ms & 19,6\,s & 1.017\,MB \\
+    \bottomrule
+  \end{tabular}
+  \caption[Coste de entrenar en el dispositivo]{Tiempo de un paso de
+  entrenamiento (lote de 8 imágenes, AdamW, cuatro hilos, mediana de 10 pasos)
+  en la CPU del portátil y en la placa, y memoria máxima del proceso en la
+  placa. Elaboración propia.}
+  \label{tab:coste-entrenar}
+\end{table}
+
+LoRA no abarata el entrenamiento en el dispositivo. Su paso cuesta lo mismo o
+más que el del modelo completo y necesita casi la misma memoria, porque la
+retropropagación cruza las mismas capas y guarda sus activaciones. El ahorro de
+LoRA está en la comunicación y en el almacenamiento. Entrenar solo la cabeza sí
+es entre 2 y 3 veces más barato, pero adapta mucho peor
 (figura~\ref{fig:escalera}).
+
+En la placa, un paso de LoRA tarda entre 13 y 15 veces más que en el portátil.
+Cada usuario recorre sus unas 80 fotos cuatro veces por época, así que la
+receta recomendada le supone unas 6.400 imágenes en total. Con el coste por
+imagen medido, eso equivale en la placa a unos 80 minutos de cálculo con
+MobileNetV2 y a unas 4 horas con DINOv2-S, repartidos en 80 rondas de 1 y 3
+minutos. La memoria, de 0,9 a 1,0\,GB, cabe en los 3,7\,GB de la placa. En un
+dispositivo así, la adaptación sería por tanto una tarea de fondo, por ejemplo
+mientras carga, y no algo que ocurra durante el uso.
 
 En cuanto a la privacidad, el aprendizaje federado evita mover las fotos, pero
 no garantiza por sí solo que las actualizaciones no filtren información. La
@@ -425,6 +462,19 @@ entre 7 y 40 puntos, y con el siguiente nivel probado
 número de usuarios mucho mayor.
 
 \section{Síntesis y límites}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{por-que-federar.pdf}
+  \caption[Cuándo hace falta federar]{PMAE medio de cada forma de usar las
+  fotos con LoRA de rango 8 (semilla~0, última ronda), (a) entre los tres
+  centros y (b) entre los ocho usuarios. En (b), los puntos sueltos son los
+  usuarios de uno en uno. La zona gris marca el aprendizaje federado.
+  Elaboración propia.}
+  \label{fig:por-que-federar}
+\end{figure}
+
+La figura~\ref{fig:por-que-federar} resume la respuesta a la segunda pregunta.
 
 Las tres preguntas del capítulo quedan respondidas. En cuanto a qué entrenar,
 basta LoRA, que iguala al modelo completo, envía entre 3 y 13 veces menos,

@@ -100,33 +100,21 @@ cuantizada se puede ejecutar, que es lo que determina la latencia real
 Cada variante se compara con el modelo ONNX en coma flotante con la misma regla
 que en el entrenamiento, según la cual conserva la precisión si su PMAE medio en
 validación empeora menos de 0,73 puntos. La cuantización se calibró con 500
-platos de entrenamiento. La tabla~\ref{tab:cuantizacion} resume el resultado en
+platos de entrenamiento. La figura~\ref{fig:cuantizacion} resume el resultado en
 la NPU del S25.
 
-\begin{table}[H]
+\begin{figure}[htbp]
   \centering
-  \small
-  \begin{tabular}{lrrrrr}
-    \toprule
-    Modelo & \shortstack{Coma\\flotante} & \shortstack{int8 por\\defecto} & \shortstack{int8\\\emph{min--max}} & w8a16 & Mixta \\
-    \midrule
-    MobileNetV2 & 0,00 & 11,02 & $\mathbf{-0{,}10}$ & --- & --- \\
-    MobileNetV4-Conv-M & 0,00 & 11,56 & \textbf{0,04} & --- & --- \\
-    MobileNetV4-Hybrid-M & 0,00 & 14,12 & 3,68 & \textbf{0,02} & \textbf{0,18} \\
-    DeiT-Tiny & 0,00 & 10,62 & \textbf{0,12} & --- & --- \\
-    DINOv2-S & 0,01 & 49,74 & 65,07 & \textbf{0,03} & 63,85 \\
-    Swin-T & 4,39 & 16,25 & 8,48 & \textbf{0,06} & 26,57 \\
-    DINOv2-L & 0,05 & 59,64 & 102,80 & \textbf{0,03} & 50,15 \\
-    \bottomrule
-  \end{tabular}
+  \includegraphics[width=0.99\textwidth]{cuantizacion-variantes.pdf}
   \caption[Pérdida de precisión al cuantizar]{Cambio del PMAE medio en
-  validación (puntos) al ejecutar cada variante en la NPU del Galaxy S25,
-  frente al modelo ONNX en coma flotante. En negrita, las variantes
-  cuantizadas que conservan la precisión (menos de 0,73). w8a16 y la precisión
-  mixta solo se probaron en los modelos que perdían con int8. Elaboración
-  propia.}
-  \label{tab:cuantizacion}
-\end{table}
+  validación (puntos, en grande) al ejecutar cada variante en la NPU del Galaxy
+  S25, frente al modelo ONNX en coma flotante, y latencia por foto (debajo).
+  Las cuatro primeras columnas usan LiteRT, y la precisión mixta y w8a16, el
+  \emph{runtime} de Qualcomm. En negrita y sin color, las variantes que
+  conservan la precisión (menos de 0,73 puntos). w8a16 y la precisión mixta
+  solo se probaron en los modelos que perdían con int8. Elaboración propia.}
+  \label{fig:cuantizacion}
+\end{figure}
 
 En coma flotante, la NPU calcula con 16 bits (fp16) y conserva el error de
 todos los modelos menos Swin-T, que pierde 4,4 puntos con pesos de 32 bits en
@@ -151,7 +139,7 @@ es más rápido en los transformadores cuantizados.
 \section{Por qué int8 rompe unos modelos y otros no}
 \label{sec:niveles}
 
-La familia del modelo no explica la tabla~\ref{tab:cuantizacion}, ya que
+La familia del modelo no explica la figura~\ref{fig:cuantizacion}, ya que
 DeiT-Tiny es un transformador y conserva la precisión con int8, mientras que
 MobileNetV4-Hybrid-M, una CNN con algunos bloques de atención, la pierde. La
 hipótesis de partida, tomada de la literatura, era que unas pocas activaciones

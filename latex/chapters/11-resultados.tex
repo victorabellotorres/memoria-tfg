@@ -107,28 +107,20 @@ proteína dependen de ingredientes que pueden estar mezclados u ocultos.
   \label{tab:mae-ic}
 \end{table}
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
   \centering
-  \small
-  \begin{tabular}{lccc}
-    \toprule
-     & MobileNetV2 & DINOv2-S & DINOv2-L \\
-    \midrule
-    Masa: mediana del error & 19,1\,g & 15,0\,g & 13,7\,g \\
-    Masa: platos con error $<$ 20\,\% & 69,8\,\% & 78,1\,\% & 80,1\,\% \\
-    Calorías: mediana del error & 25,2\,kcal & 21,0\,kcal & 19,4\,kcal \\
-    Calorías: platos con error $<$ 20\,\% & 60,2\,\% & 66,9\,\% & 71,9\,\% \\
-    \bottomrule
-  \end{tabular}
-  \caption[Mediana del error y platos con error pequeño]{Mediana del error
-  absoluto por plato y porcentaje de platos cuyo error es menor que el 20\,\% de
-  su valor real, en prueba (media de las tres semillas). Elaboración propia.}
-  \label{tab:mediana}
-\end{table}
+  \includegraphics[width=0.99\textwidth]{error-por-plato.pdf}
+  \caption[Platos con error pequeño]{Porcentaje de platos de prueba cuyo error
+  es menor que cada porcentaje de su valor real, en masa y en calorías (media de
+  las tres semillas). La línea discontinua marca el 20\,\%. La mediana del error
+  por plato es de 19,1, 15,0 y 13,7\,g en masa y de 25,2, 21,0 y 19,4\,kcal en
+  calorías para MobileNetV2, DINOv2-S y DINOv2-L. Elaboración propia.}
+  \label{fig:error-plato}
+\end{figure}
 
 Con DINOv2-L, la mitad de los platos se estima con menos de 19,4\,kcal de
 error, y el 71,9\,\% con menos del 20\,\% de sus calorías
-(tabla~\ref{tab:mediana}). El error absoluto medio (tabla~\ref{tab:mae-ic},
+(figura~\ref{fig:error-plato}). El error absoluto medio (tabla~\ref{tab:mae-ic},
 con los intervalos de la sección~\ref{sec:intervalos}) es mayor que el de un
 plato típico, porque la mayoría de los platos falla poco y unos pocos fallan
 mucho. Así, el percentil 95 del error de calorías de DINOv2-L es de
@@ -276,6 +268,30 @@ macronutrientes y no en la masa.
 
 \begin{figure}[htbp]
   \centering
+  \includegraphics[width=0.99\textwidth]{ingredientes-calorias.pdf}
+  \caption[Ingredientes y calorías en Nutrition5k]{(a) Número de ingredientes
+  por plato en los 3.260 platos con foto cenital. (b) Los doce ingredientes que
+  más calorías aportan al conjunto, con su parte de la masa total y de las
+  calorías totales. Elaboración propia a partir de las etiquetas de
+  Nutrition5k.}
+  \label{fig:ingredientes}
+\end{figure}
+
+\paragraph{Calorías que no se ven.} Parte de ese error de composición se
+explica por cómo se reparten las calorías entre los ingredientes
+(figura~\ref{fig:ingredientes}). En Nutrition5k las calorías se concentran en
+ingredientes que pesan poco. El aceite de oliva, presente en 1.560 de los 3.260
+platos, supone el 1,1\,\% de la masa total y el 7,8\,\% de las calorías, y en
+el 23\,\% de los platos más de una cuarta parte de las calorías procede de
+ingredientes que pesan menos del 10\,\% del plato. Una foto apenas muestra ese
+aceite. En prueba, el error de grasa de DINOv2-L es del 24,2\,\% en los 223
+platos con aceite y del 17,6\,\% en los 284 sin él, y en los 89 platos en los
+que el aceite aporta más del 15\,\% de las calorías los tres modelos predicen
+entre el 85 y el 90\,\% de la grasa real. Se trata de una asociación, ya que
+los platos con aceite también tienen más ingredientes.
+
+\begin{figure}[htbp]
+  \centering
   \includegraphics[width=\textwidth]{platos-dificiles.pdf}
   \caption[Platos que fallan todos los modelos]{Los seis platos de prueba con
   más error de calorías entre los que están en la peor décima de los siete
@@ -302,8 +318,14 @@ dentro del $\pm$10\,\%. Tener gemelo ayuda mucho, ya que con DINOv2-L el PMAE
 medio es del 13,3\,\% con gemelo y del 17,8\,\% sin él. Sin embargo, la prueba
 no tiene más gemelos que la validación (el 30 frente al 28\,\% de los platos),
 y la diferencia entre las dos se mantiene sin gemelos (17,8 frente a
-20,1\,\%). La causa queda sin identificar, aunque la validación, con 278
-platos, es un conjunto pequeño.
+20,1\,\%). Tampoco la explica la composición de los dos conjuntos, ya que
+si se reponderan los platos de validación para que tengan el mismo reparto por
+número de ingredientes que la prueba, el PMAE medio de DINOv2-L solo pasa del
+19,37 al 19,52\,\%. La explicación más sencilla es el azar. La validación
+tiene 278 platos que salen de solo 104 platos físicos, y un \emph{bootstrap}
+por platos físicos da para la diferencia entre validación y prueba un
+intervalo del 95\,\% que contiene el 0 en los tres modelos elegidos (de
+$-0{,}73$ a 5,41 puntos en DINOv2-L).
 
 \section{Comparación con la literatura}
 
@@ -355,7 +377,7 @@ predecir siempre la media de Nutrition5k.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{tres-conjuntos.pdf}
+  \includegraphics[width=0.89\textwidth]{tres-conjuntos.pdf}
   \caption[Los tres conjuntos de datos]{(a) Media de 300 fotos de cada
   conjunto, tal como entran al modelo, y tres ejemplos. (b) Masa real de los
   platos. (c) Masa predicha por DINOv2-S (semilla~0, entrenado solo con
@@ -377,6 +399,45 @@ En Nutrition5k el plato llena el encuadre, en OmniFood8K ocupa el centro de una
 mesa blanca y en NutritionVerse-Real es una foto de móvil inclinada sobre un
 fondo oscuro.
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{composicion-conjuntos.pdf}
+  \caption[Qué comida contiene cada conjunto]{Reparto de la energía de cada
+  plato entre grasa, carbohidratos y proteína (factores de 9, 4 y 4\,kcal por
+  gramo). Cada punto es un plato, el círculo blanco es la media del conjunto y
+  la cifra junto a cada vértice es el porcentaje de platos que obtienen más de
+  la mitad de su energía de ese macronutriente. Elaboración propia a partir de
+  las etiquetas de los tres conjuntos.}
+  \label{fig:composicion}
+\end{figure}
+
+La diferencia de comida también se ve plato a plato
+(figura~\ref{fig:composicion}). En OmniFood8K dos de cada tres platos obtienen
+más de la mitad de su energía de la grasa, frente al 30\,\% en Nutrition5k y
+el 12\,\% en NutritionVerse-Real. Además, el 18\,\% de las escenas de
+OmniFood8K son platos de fruta entera, casi solo carbohidratos, y su reparto
+entre particiones no es uniforme, ya que son el 31\,\% de la validación frente
+al 17\,\% del entrenamiento y el 15\,\% de la prueba.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{mapa-camaras.pdf}
+  \caption[Mapa de las tres cámaras]{Mapa t-SNE de las características de
+  DINOv2-S tal como se publicó, sin ajustar con comida, para un máximo de 3.000
+  fotos de cada conjunto (6.889 en total), coloreado (a) por conjunto y (b) por
+  la masa real del plato. Elaboración propia.}
+  \label{fig:mapa}
+\end{figure}
+
+La foto pesa todavía más que la comida. La figura~\ref{fig:mapa} sitúa las
+fotos según las características de DINOv2-S antes de entrenarlo con comida, y
+cada conjunto forma su propia isla, con la fruta de OmniFood8K aparte. Un
+clasificador de los diez vecinos más cercanos sobre esas características
+acierta el conjunto de origen del 100\,\% de las 6.889 fotos, con validación
+cruzada por grupos de platos. La masa, en cambio, se reparte dentro de cada
+isla, de modo que lo primero que separan las características es la cámara y no
+la ración.
+
 \paragraph{Tamaño aparente del plato.} DINOv2-S predice el 42\,\% de la masa
 real en OmniFood8K, aunque allí las raciones pesan lo mismo que en su
 entrenamiento, y el 22\,\% en NutritionVerse-Real. La explicación publicada es
@@ -390,6 +451,34 @@ como en Nutrition5k corrige el sesgo sin entrenar nada. Con un único aumento
 por conjunto ($\times$1,5 en OmniFood8K y $\times$2,5 en
 NutritionVerse-Real), la masa predicha pasa del 42 al 102\,\% de la real y del
 22 al 82\,\%, y el error baja del 66,5 al 50,9\,\% y del 83,0 al 56,0\,\%.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{tamano-aparente.pdf}
+  \caption[Tamaño aparente y masa]{(a) Masa real frente a la parte del
+  encuadre que ocupa la comida, con el ajuste de cada conjunto (hasta 1.200
+  fotos por conjunto). La comida se mide por color dentro de la zona del plato,
+  sin segmentación, así que la comida blanca no se cuenta. (b) Masa predicha
+  dividida por la real en la parte de cada conjunto con la que se informa, por
+  una regla que solo mira esa área, ajustada en las fotos de entrenamiento de
+  Nutrition5k, y por DINOv2-S entrenado con Nutrition5k (semilla~0).
+  Elaboración propia.}
+  \label{fig:tamano}
+\end{figure}
+
+La figura~\ref{fig:tamano} llega a lo mismo a partir de las fotos solas. La
+misma área corresponde a raciones distintas en cada conjunto, ya que un 1\,\%
+del encuadre son unos 7\,g de comida en Nutrition5k, 14\,g en OmniFood8K y
+45\,g en NutritionVerse-Real. Una regla que solo mira el área de comida,
+ajustada en el entrenamiento de Nutrition5k, predice en cada conjunto casi la
+misma fracción de la masa real que DINOv2-S (0,92 frente a 0,99 en
+Nutrition5k, 0,50 frente a 0,42 en OmniFood8K y 0,17 frente a 0,22 en
+NutritionVerse-Real), y el aumento que la corregiría ($\times$1,5 y
+$\times$2,8) es casi el que se eligió probando. Dentro de Nutrition5k, sin
+embargo, el área sola se queda lejos del modelo. En 459 platos de prueba, el
+área baja el error de masa del 61 al 37\,\%, las características de DINOv2-S
+sin entrenar con una regresión lineal lo bajan al 19\,\% y el modelo entrenado
+lo deja en el 12\,\%.
 
 \paragraph{Límite del reencuadre.} El reencuadre corrige la escala, pero no el
 orden de los platos. En Nutrition5k el modelo ordena los platos por masa casi a
