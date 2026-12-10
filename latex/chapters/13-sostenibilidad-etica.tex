@@ -9,9 +9,9 @@
 Este capítulo sigue la guía de la UPC para el análisis de sostenibilidad e
 implicaciones éticas de los trabajos finales
 \pendiente{cita: guía UPC de sostenibilidad, 28/06/2023}. Las secciones de
-autoevaluación y de las tres dimensiones parten del GEP y se han actualizado con
-lo medido; las de ética y de los Objetivos de Desarrollo Sostenible (ODS) son
-nuevas.
+autoevaluación y de las tres dimensiones proceden del GEP y se han actualizado
+con lo medido, mientras que las de ética y de los Objetivos de Desarrollo
+Sostenible (ODS) son nuevas.
 
 \section{Autoevaluación}
 
@@ -34,10 +34,10 @@ los riesgos éticos de un sistema de estimación nutricional (privacidad, sesgo
 de los datos y uso como consejo médico), pero no los he gestionado con
 usuarios reales, ya que este proyecto investiga modelos y no crea un producto.
 
-En este TFG mediré el cómputo empleado para estimar el impacto ambiental del
-entrenamiento y documentaré los límites y riesgos del modelo, para evitar que
-se use como herramienta clínica. Así trabajaré mis puntos débiles en
-sostenibilidad.
+En este TFG he medido el cómputo empleado para estimar el impacto ambiental
+del entrenamiento y he documentado los límites y riesgos del modelo, para
+evitar que se use como herramienta clínica. Así he trabajado mis puntos
+débiles en sostenibilidad.
 
 \section{Dimensión económica}
 
@@ -79,8 +79,8 @@ repito ejecuciones ya terminadas y acoto la búsqueda de configuraciones.
 Indirectamente, el proyecto también podría beneficiar al medio ambiente. Un
 modelo ligero ejecutado en el dispositivo no necesita enviar cada imagen a un
 servidor, por lo que espero que consuma bastante menos energía que la
-inferencia en un centro de datos, sobre todo frente a modelos grandes. No
-mediré el consumo de esas alternativas, pero sí el tamaño, la latencia y la
+inferencia en un centro de datos, sobre todo frente a modelos grandes. No he
+medido el consumo de esas alternativas, pero sí el tamaño, la latencia y la
 memoria de los modelos, que dan una idea de su coste energético.
 
 \section{Dimensión social}
@@ -106,8 +106,8 @@ el compromiso entre error y coste.
 \section{Matriz de sostenibilidad}
 
 La tabla~\ref{tab:matriz-sostenibilidad} resume el análisis con la matriz de la
-guía: las tres dimensiones frente al desarrollo del trabajo, la ejecución del
-proyecto (el uso de un modelo así) y los riesgos y limitaciones.
+guía, que cruza las tres dimensiones con el desarrollo del trabajo, la
+ejecución del proyecto (el uso de un modelo así) y los riesgos y limitaciones.
 
 \begin{table}[H]
   \centering
@@ -151,48 +151,48 @@ profesionales de la nutrición.}
 
 \subsection{Consecuencias más allá de las previstas}
 
-\begin{itemize}
-  \item \textbf{Errores en platos concretos.} El error medio es bajo, pero
-  algunos platos fallan mucho (figura~\ref{fig:dificiles}). Si alguien usara
-  la estimación para decidir cuánto come, un error grande en un plato podría
-  confundirle. Por eso la salida debe presentarse como una estimación
-  experimental, no como un consejo médico ni nutricional.
-  \item \textbf{Sesgo de los datos.} Nutrition5k sale de los platos de un
-  comedor concreto \citep{thamesNutrition5kAutomaticNutritional2021}. El modelo
-  puede fallar más con cocinas, platos o fotos distintos. El conjunto unificado
-  con OmniFood8K, de cocina china, intenta reducir ese sesgo: el modelo aprende
-  esas fotos cuando están en el entrenamiento, sin empeorar en Nutrition5k, pero
-  sigue fallando con fotos de un tipo que no ha visto
-  (sección~\ref{sec:res-unificado}).
-  \item \textbf{Privacidad.} Una foto de una comida puede revelar hábitos o
-  información de salud. Ejecutar el modelo en el propio dispositivo evita
-  enviarla a terceros. El demostrador recibe fotos por WiFi, las analiza en
-  memoria y no guarda ninguna: no escribe imágenes en disco ni las envía fuera
-  de la placa. Adaptar el modelo a las fotos de cada usuario plantea el mismo
-  problema durante el entrenamiento. El aprendizaje federado evita mover las
-  fotos, pero no garantiza por sí solo la privacidad, y la privacidad
-  diferencial no fue utilizable con ocho usuarios
-  (capítulo~\ref{chap:federado}).
-  \item \textbf{Uso indebido.} El modelo no está validado clínicamente y no
-  debe usarse para pautar dietas, en especial en personas con trastornos de la
-  conducta alimentaria. El demostrador lo indica en su sección de límites,
-  junto al error típico de cada modelo.
-\end{itemize}
+Aunque el error medio es bajo, algunos platos fallan mucho
+(figura~\ref{fig:dificiles}). Si alguien usara la estimación para decidir
+cuánto come, un error grande en un plato podría confundirle, por lo que la
+salida debe presentarse como una estimación experimental y no como un consejo
+médico ni nutricional.
+
+Nutrition5k procede de los platos de un comedor concreto
+\citep{thamesNutrition5kAutomaticNutritional2021}, por lo que el modelo puede
+fallar más con cocinas, platos o fotos distintos. El conjunto unificado con
+OmniFood8K, de cocina china, intenta reducir ese sesgo. El modelo aprende esas
+fotos cuando están en el entrenamiento, sin empeorar en Nutrition5k, pero sigue
+fallando con fotos de un tipo que no ha visto
+(sección~\ref{sec:res-unificado}).
+
+Una foto de una comida puede revelar hábitos o información de salud, y ejecutar
+el modelo en el propio dispositivo evita enviarla a terceros. El demostrador
+recibe las fotos por WiFi y las analiza en memoria, sin escribirlas en disco ni
+enviarlas fuera de la placa. Adaptar el modelo a las fotos de cada usuario
+plantea el mismo problema durante el entrenamiento. El aprendizaje federado
+evita mover las fotos, pero no garantiza por sí solo la privacidad, y la
+privacidad diferencial no fue utilizable con ocho usuarios
+(capítulo~\ref{chap:federado}).
+
+Por último, el modelo no está validado clínicamente y no debe usarse para
+pautar dietas, en especial en personas con trastornos de la conducta
+alimentaria. El demostrador lo indica en su sección de límites, junto al error
+típico de cada modelo.
 
 \subsection{Código deontológico y compromisos firmados}
 
-En la matrícula se firma el compromiso con el Código Ético de la UPC y con el
-Reglamento General de Protección de Datos; se incluye en el
+El compromiso con el Código Ético de la UPC y con el Reglamento General de
+Protección de Datos se firma en la matrícula y se incluye en el
 anexo~\ref{app:compromiso}. Los datos usados son públicos y se emplean según sus
-licencias: OmniFood8K (CC BY-NC 4.0) y NutritionVerse-Real (CC BY-NC-SA 4.0)
+licencias. OmniFood8K (CC BY-NC 4.0) y NutritionVerse-Real (CC BY-NC-SA 4.0)
 solo permiten un uso no comercial, que es el de este trabajo.
 \pendiente{licencia de Nutrition5k.}
 
 \section{Objetivos de Desarrollo Sostenible}
 
-El trabajo se puede relacionar con el ODS~3, salud y bienestar: facilitar el
-registro de la dieta podría ayudar a prevenir enfermedades ligadas a la
-alimentación, como la obesidad, cuya prevalencia en adultos se ha más que
+El trabajo se puede relacionar con el ODS~3, salud y bienestar, ya que
+facilitar el registro de la dieta podría ayudar a prevenir enfermedades ligadas
+a la alimentación, como la obesidad, cuya prevalencia en adultos se ha más que
 duplicado desde 1990 \citep{ObesityOverweight}. Es una contribución indirecta y
 no se ha medido. \pendiente{meta concreta del ODS~3 y cita de la ONU.}
 

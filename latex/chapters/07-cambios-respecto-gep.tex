@@ -2,39 +2,39 @@
 \label{chap:gestion}
 
 Los capítulos~\ref{chap:introduccion} a~\ref{chap:gestion-economica}
-reproducen el GEP tal como se entregó, y por eso hablan en futuro. Este
-capítulo, escrito al cerrar el trabajo, recoge lo que cambió después: las
-decisiones que se apartaron de lo previsto, las extensiones, las herramientas
-que se usaron de verdad, el estado de la planificación, el coste real y cómo se
-aplicó la metodología. El análisis de sostenibilidad del GEP se completa en el
-capítulo~\ref{chap:sostenibilidad}.
+reproducen el GEP tal como se entregó y por eso están redactados en futuro.
+Este capítulo, escrito al cerrar el trabajo, recoge lo que cambió después: las
+desviaciones, las extensiones, las herramientas utilizadas, el estado de la
+planificación, el coste real y la aplicación de la metodología. El análisis de
+sostenibilidad del GEP se completa en el capítulo~\ref{chap:sostenibilidad}.
 
 \section{Desviaciones}
 \label{sec:desviaciones}
 
 \begin{description}[leftmargin=0.45cm,labelindent=0cm,style=nextline,
   itemsep=0.2\baselineskip]
-  \item[Cómputo: de Google Colab a RunPod (19/10/2026).] El GEP preveía Colab
-  Pro y tenía como imprevisto pasar a RunPod. Los entrenamientos se hicieron en
+  \item[Cómputo (19/10/2026).] El GEP preveía Google Colab Pro y contemplaba
+  la migración a RunPod como plan alternativo. Los entrenamientos se hicieron en
   RunPod desde el principio de la fase completa, con GPU alquiladas por horas.
-  \item[Vista de las imágenes (30/10/2026).] El GEP no fijaba la vista: la
-  tarea DT03 solo preveía extraer los fotogramas «según una configuración
+  \item[Vista de las imágenes (30/10/2026).] El GEP no fijaba la vista, ya que
+  la tarea DT03 solo preveía extraer los fotogramas «según una configuración
   explícita». La primera iteración usó los fotogramas de los vídeos laterales y
-  después se pasó a la foto cenital (sección~\ref{sec:vista-recorte}). Todos
-  los experimentos anteriores se repitieron con la nueva vista.
-  \item[Modelos.] El GEP preveía tres modelos: una CNN, una MobileNet y un
-  transformador visual (tareas DT06 a DT11). Los tres tipos se mantienen, pero
-  con varios modelos de cada uno: doce \emph{backbones} preentrenados con una
+  después se pasó a la foto cenital, la más usada en los trabajos recientes con
+  Nutrition5k (sección~\ref{sec:vista-recorte}). Todos los experimentos
+  anteriores se repitieron con la nueva vista.
+  \item[Modelos.] El GEP preveía una CNN, una MobileNet y un transformador
+  visual (tareas DT06 a DT11). Los tres tipos se han mantenido con varios
+  modelos de cada uno, en total doce \emph{backbones} preentrenados con una
   receta común (tabla~\ref{tab:backbones}) y después dos referencias grandes.
   Hay cinco MobileNet, cuatro transformadores (DeiT-Tiny, DeiT-Small, DINOv2-S
   y Swin-T) y, como CNN e híbridos, ConvNeXt-T y los dos FastViT. Todos parten
-  de pesos preentrenados; no se diseñó ninguna red desde cero.
-  \item[Dispositivo \emph{edge} (02/11/2026).] El GEP dejaba el dispositivo por
-  concretar: un teléfono o una placa. La latencia se midió en cuatro móviles
-  Snapdragon con Qualcomm AI Hub, sin comprar ninguno, y el demostrador se hizo
-  en una placa Arduino UNO Q (sección~\ref{sec:demostrador}). La exportación
-  pasó de LiteRT con \texttt{litert-torch} a ONNX, que AI Hub compila a LiteRT
-  o al \emph{runtime} de Qualcomm.
+  de pesos preentrenados y ninguno se diseñó desde cero.
+  \item[Dispositivo \emph{edge} (02/11/2026).] El GEP dejaba abierto si el
+  dispositivo sería un teléfono o una placa. La latencia se midió en cuatro
+  móviles Snapdragon con Qualcomm AI Hub, sin comprar ninguno, y el demostrador
+  se hizo en una placa Arduino UNO Q (sección~\ref{sec:demostrador}). La
+  exportación pasó de LiteRT con \texttt{litert-torch} a ONNX, que AI Hub
+  compila a LiteRT o al \emph{runtime} de Qualcomm.
   \item[Título (21/11/2026).] Se acordó con la dirección un título nuevo,
   ajustado al alcance real del trabajo.
 \end{description}
@@ -44,31 +44,28 @@ capítulo~\ref{chap:sostenibilidad}.
 
 El hito M2 se cumplió casi seis semanas antes de lo previsto, y ese margen se
 dedicó a extensiones. Los objetivos y el alcance del
-capítulo~\ref{chap:alcance} no cambian; las extensiones se tratan con distinto
-detalle según su relación con la pregunta de investigación:
+capítulo~\ref{chap:alcance} no cambian, y las extensiones se tratan con
+distinto detalle según su relación con la pregunta de investigación.
 
-\begin{itemize}
-  \item \textbf{Demostrador}, previsto como opcional. Se hizo en la placa
-  Arduino UNO Q, que además sirve como dispositivo \emph{edge} propio
-  (sección~\ref{sec:demostrador}).
-  \item \textbf{Adaptación a otras cámaras con LoRA y aprendizaje federado},
-  no prevista. Surgió al comprobar que los modelos fallan fuera de Nutrition5k,
-  y es la extensión que se desarrolla con más detalle
-  (capítulo~\ref{chap:federado}). Se hizo entre el 5 y el 6/12/2026.
-  \item \textbf{Otras pruebas}: destilación, profundidad e ingredientes como
-  información adicional, modelos de visión y lenguaje y modelos publicados por
-  otros autores. La profundidad estaba prevista como opcional y se acotó sin
-  llegar a ser una entrada de los modelos. Se resumen en la
-  sección~\ref{sec:extensiones} y se detallan en el
-  anexo~\ref{app:complementarios}.
-\end{itemize}
+El demostrador, previsto como opcional, se hizo en la placa Arduino UNO Q, que
+además sirve como dispositivo \emph{edge} propio
+(sección~\ref{sec:demostrador}). La adaptación a otras cámaras con LoRA y
+aprendizaje federado no estaba prevista. Surgió al comprobar que los modelos
+fallan fuera de Nutrition5k y es la extensión que se desarrolla con más
+detalle (capítulo~\ref{chap:federado}).
+
+Las demás pruebas, que se resumen en la sección~\ref{sec:extensiones} y se
+detallan en el anexo~\ref{app:complementarios}, son la destilación, la
+profundidad y los ingredientes como información adicional, los modelos de
+visión y lenguaje y los publicados por otros autores. La profundidad estaba
+prevista como opcional y se acotó sin llegar a ser una entrada de los modelos.
 
 \section{Herramientas utilizadas}
 
 El desarrollo se ha hecho en Python, como estaba previsto. Del \emph{stack}
 del capítulo~\ref{chap:alcance} no se han usado TensorBoard, LiteRT con
-\texttt{litert-torch} ni Streamlit. La lista siguiente recoge lo que se ha
-usado realmente:
+\texttt{litert-torch} ni Streamlit, y se han utilizado las siguientes
+herramientas:
 
 \begin{itemize}
   \item \textbf{PyTorch} y \textbf{timm} para definir y entrenar los modelos.
@@ -76,11 +73,11 @@ usado realmente:
   bajo una misma interfaz.
   \item \textbf{pandas y Matplotlib} para las tablas, el análisis de errores y
   las gráficas.
-  \item \textbf{Weights \& Biases} para seguir las curvas de entrenamiento. Solo
-  recibe métricas y la configuración de cada ejecución, nunca imágenes.
+  \item \textbf{Weights \& Biases} para seguir las curvas de entrenamiento.
+  Solo recibe métricas y la configuración de cada ejecución, sin imágenes.
   \item \textbf{RunPod} para alquilar GPU por horas en los entrenamientos
-  completos. Los datos viven en un volumen de la plataforma y cada ejecución se
-  lanza desde un \emph{notebook}.
+  completos. Los datos se guardan en un volumen de la plataforma y cada
+  ejecución se lanza desde un \emph{notebook}.
   \item \textbf{ONNX} y \textbf{onnxruntime} para exportar los modelos y
   comprobar en el portátil que dan el mismo error que en PyTorch.
   \item \textbf{Qualcomm AI Hub} para compilar, cuantizar y medir los modelos en
@@ -126,18 +123,18 @@ pruebas con vistas laterales de octubre.
   \small
   \begin{tabular}{lrr}
     \toprule
-    Fase & Horas de pod & Coste \\
+    Fase & Horas de pod & Coste (\$) \\
     \midrule
-    Etapa 2: profundidad del ajuste fino (36 ejecuciones) & $\approx$5 & $\approx$3,6\,\$ \\
-    Etapa 3: semillas 1 y 2 de los finalistas (14) & $\approx$2,6 & $\approx$2,3\,\$ \\
-    Etapa 3: cambios de receta (38) & $\approx$7,2 & $\approx$6,4\,\$ \\
-    Referencias grandes, semilla 0 & \tbd & $\approx$6,2\,\$ \\
-    DINOv2-L, semillas 1 y 2 & \tbd & $\approx$0,8\,\$ \\
-    Variantes que solo existen al entrenar & 5,17 & $\approx$4,6\,\$ \\
-    Conjunto unificado (GPU y CPU) & 3,15 + 1,1 & $\approx$2,9\,\$ \\
-    Con NutritionVerse-Real (GPU y CPU) & 3,36 + 0,1 & $\approx$3,0\,\$ \\
-    Exportación de DINOv2-L para la placa (CPU) & $\approx$3 & 0,34\,\$ \\
-    Aprendizaje federado y LoRA (174) & $\approx$6,7 & $\approx$6,0\,\$ \\
+    Etapa 2: profundidad del ajuste fino (36 ejecuciones) & $\approx$5 & $\approx$3,6 \\
+    Etapa 3: semillas 1 y 2 de los finalistas (14) & $\approx$2,6 & $\approx$2,3 \\
+    Etapa 3: cambios de receta (38) & $\approx$7,2 & $\approx$6,4 \\
+    Referencias grandes, semilla 0 & \tbd & $\approx$6,2 \\
+    DINOv2-L, semillas 1 y 2 & \tbd & $\approx$0,8 \\
+    Variantes que solo existen al entrenar & 5,17 & $\approx$4,6 \\
+    Conjunto unificado (GPU y CPU) & 3,15 + 1,1 & $\approx$2,9 \\
+    Con NutritionVerse-Real (GPU y CPU) & 3,36 + 0,1 & $\approx$3,0 \\
+    Exportación de DINOv2-L para la placa (CPU) & $\approx$3 & 0,34 \\
+    Aprendizaje federado y LoRA (174) & $\approx$6,7 & $\approx$6,0 \\
     \bottomrule
   \end{tabular}
   \caption[Coste de GPU por fase]{Coste de GPU en RunPod por fase de los
@@ -147,39 +144,40 @@ pruebas con vistas laterales de octubre.
 \end{table}
 
 AI Hub es gratuito según su página de preguntas frecuentes
-\pendiente{cita: FAQ de Qualcomm AI Hub}, así que la medida en móviles no tuvo
-coste. La evaluación de GPT-6 Luna usó una suscripción ChatGPT Plus ya existente
-(20\,€ al mes), sin pago por uso, y Gemini se intentó en su capa gratuita.
-SmolVLM (en el portátil y en la placa), CalorieK y CalorieCLIP (en el portátil)
-se ejecutaron sin coste. El presupuesto del GEP imputaba 350\,€ a un dispositivo \emph{edge} y
-40\,€ a Colab Pro. \pendiente{coste real total, coste de la placa Arduino UNO Q
-y comparación con el presupuesto de 13.008,52\,€ con los indicadores de
+\pendiente{cita: FAQ de Qualcomm AI Hub}, por lo que la medida en móviles no
+tuvo coste. La evaluación de GPT-6 Luna usó una suscripción ChatGPT Plus ya
+existente (20\,€ al mes), sin pago por uso, y Gemini se intentó en su capa
+gratuita. SmolVLM (en el portátil y en la placa), CalorieK y CalorieCLIP (en el
+portátil) se ejecutaron sin coste. El presupuesto del GEP imputaba 350\,€ a un
+dispositivo \emph{edge} y 40\,€ a Colab Pro.
+\pendiente{coste real total, coste de la placa Arduino UNO Q
+y comparación con el presupuesto de 13\,008,52\,€ con los indicadores de
 desviación de la sección~\ref{sec:control-gestion}.}
 
 \section{Aplicación de la metodología y recorrido experimental}
 
-El primer ciclo dejó listo el flujo mínimo de punta a punta: preparación de los
-datos, línea base, predicciones y métricas. Los ciclos siguientes añadieron
-modelos o cambios de receta según lo que había salido en el anterior. Cada
-cambio se probó primero con un subconjunto piloto de los datos, en el portátil,
-antes de lanzarlo completo en una GPU alquilada.
+El primer ciclo dejó listo el flujo mínimo completo: preparación de los datos,
+línea base, predicciones y métricas. Los ciclos siguientes añadieron modelos o
+cambios de receta según los resultados del anterior. Cada cambio se probó
+primero en el portátil, con un subconjunto piloto de los datos, antes de
+lanzarlo completo en una GPU alquilada.
 
 Cada ejecución deja en su carpeta la configuración (con el \emph{commit} del
 código), el historial por época, los pesos del mejor punto y las predicciones de
 validación y prueba, de modo que cualquier tabla se puede volver a calcular sin
 entrenar. Los entrenamientos se lanzan siempre desde un \emph{notebook} de
-experimentos, y los resultados se leen desde otro \emph{notebook} de resultados.
-Las decisiones importantes, con su fecha y su motivo, se han ido anotando a
-medida que se tomaban, junto con las medidas que las justificaban.
+experimentos y los resultados se leen desde otro. Las decisiones importantes se
+han ido anotando con su fecha, su motivo y las medidas que las justificaban.
 \pendiente{herramienta de seguimiento de tareas usada en la práctica y
 frecuencia real de las reuniones con la dirección.}
 
-Probar todas las combinaciones de modelo y receta era inviable, así que los
+Probar todas las combinaciones de modelo y receta era inviable, por lo que los
 factores se fijaron uno a uno, empezando por los que más cambiaban el error. La
 figura~\ref{fig:embudo} resume el recorrido, que es también el de los
-capítulos siguientes: cada etapa fija una decisión y reduce el número de
+capítulos siguientes. Cada etapa fija una decisión y reduce el número de
 modelos que pasan a la siguiente. Todas las decisiones se toman con el error en
-validación. El conjunto de prueba solo se informa y nunca se usa para elegir.
+validación, mientras que el conjunto de prueba solo se informa y nunca se usa
+para elegir.
 
 \begin{figure}[htbp]
   \centering
@@ -205,9 +203,9 @@ validación. El conjunto de prueba solo se informa y nunca se usa para elegir.
     \draw[flecha] (elegidos.south) |- ([yshift=-0.2cm]elegidos.south) -| (fuera.north);
     \draw[flecha] (fuera) -- (fed);
   \end{tikzpicture}
-  \caption[Recorrido experimental]{Recorrido experimental. En línea continua,
-  las etapas planificadas en el GEP; en discontinua, las extensiones. Las
-  decisiones de las etapas 1 a 4 se toman en validación, y la prueba solo se usa
-  en la etapa 5. Elaboración propia.}
+  \caption[Recorrido experimental]{Recorrido experimental. Las etapas
+  planificadas en el GEP van en línea continua y las extensiones en
+  discontinua. Las decisiones de las etapas 1 a 4 se toman en validación, y la
+  prueba solo se usa en la etapa 5. Elaboración propia.}
   \label{fig:embudo}
 \end{figure}

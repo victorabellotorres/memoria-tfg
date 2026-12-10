@@ -1,11 +1,15 @@
 \chapter{Datos y protocolo experimental}
 \label{chap:datos}
 
+Este capítulo describe los datos y el protocolo común a todos los modelos,
+incluido el umbral de 0,73 puntos de PMAE medio con el que se decide si una
+diferencia supera el ruido entre semillas.
+
 \section{Nutrition5k}
 
 Nutrition5k contiene platos reales de un comedor, con su masa total, sus
 calorías y sus macronutrientes, obtenidos pesando cada ingrediente
-\citep{thamesNutrition5kAutomaticNutritional2021}. Cada plato tiene dos tipos
+\citep{thamesNutrition5kAutomaticNutritional2021}. El conjunto ofrece dos tipos
 de imagen:
 
 \begin{itemize}
@@ -13,34 +17,34 @@ de imagen:
   la partición oficial \texttt{rgb\_*} de 4.059 platos de entrenamiento y 709
   de prueba;
   \item una captura cenital con una cámara RealSense D435 (\texttt{rgb.png} y
-  \texttt{depth\_raw.png}, de 640$\times$480), solo para una parte de los
-  platos, con la partición oficial \texttt{depth\_*} de 2.758 platos de
+  \texttt{depth\_raw.png}, de 640$\times$480), disponible solo para una parte
+  de los platos, con la partición oficial \texttt{depth\_*} de 2.758 platos de
   entrenamiento y 507 de prueba.
 \end{itemize}
 
 \section{Vista cenital y recorte}
 \label{sec:vista-recorte}
 
-La primera iteración usó los fotogramas de los vídeos laterales. El flujo de datos tenía dos modos de extracción: uno completo,
-con todas las cámaras y un fotograma de cada cinco, y uno mínimo, con el primer
-fotograma de la primera cámara. Con esos fotogramas se entrenaron en octubre
-de 2026 las MobileNet y los primeros transformadores. De esa fase se
-conservan tres decisiones que siguen en el protocolo final: congelar las
-estadísticas de BatchNorm del \emph{backbone}, porque sin congelar la
-validación de algunos modelos daba picos; la limpieza de etiquetas; y la
-validación por grupos de escaneo (las dos últimas se explican más abajo).
+La primera iteración usó los fotogramas de los vídeos laterales, extraídos en
+un modo completo (todas las cámaras y un fotograma de cada cinco) o en uno
+mínimo (el primer fotograma de la primera cámara). Con ellos se entrenaron en
+octubre de 2026 las MobileNet y los primeros transformadores. De esa fase se
+conservan en el protocolo final la limpieza de etiquetas y la validación por
+grupos de escaneo, que se explican más abajo, y la congelación de las
+estadísticas de BatchNorm del \emph{backbone}, sin la cual la validación de
+algunos modelos daba picos.
 
-El 30/10/2026 se decidió pasar a la vista cenital: hay una sola imagen por
-plato, el plato se ve entero desde arriba y es la vista que usan casi todos los
-trabajos recientes con Nutrition5k. Los resultados laterales no son comparables
-con los cenitales, así que todos los experimentos se repitieron con la nueva
-vista y las tablas de esta memoria solo contienen resultados cenitales.
+El 30/10/2026 se decidió pasar a la vista cenital, ya que tiene una sola imagen
+por plato, el plato se ve entero desde arriba y es la vista que usan casi todos
+los trabajos recientes con Nutrition5k. Como los resultados laterales no son
+comparables con los cenitales, todos los experimentos se repitieron con la
+nueva vista y las tablas de esta memoria solo contienen resultados cenitales.
 
 El preprocesado por defecto de timm reescala la imagen y se queda con un
-cuadrado central, que corta el borde derecho del plato porque el plato no está
+cuadrado central, que corta el borde derecho del plato porque este no está
 centrado en la foto. Para elegir el recorte se usaron 60 platos de
-entrenamiento: una máscara de profundidad marca el plato y la comida, y se mide
-qué parte de esa máscara queda dentro de cada recorte
+entrenamiento, en los que una máscara de profundidad marca el plato y la comida
+y se mide qué parte de esa máscara queda dentro de cada recorte
 (tabla~\ref{tab:recorte}).
 
 \begin{table}[H]
@@ -48,24 +52,26 @@ qué parte de esa máscara queda dentro de cada recorte
   \small
   \begin{tabular}{lcccc}
     \toprule
+     & & \multicolumn{3}{c}{Máscara dentro del recorte (\%)} \\
+    \cmidrule(l){3-5}
     Recorte & Caja $(x_0, y_0, \text{lado})$ & Media & Percentil 5 & Mínimo \\
     \midrule
-    Central de timm & (110, 30, 420) & 84,0\,\% & 74,7\,\% & 71,2\,\% \\
-    420 centrado en el plato & (160, 13, 420) & 90,4\,\% & 82,5\,\% & 79,9\,\% \\
-    \textbf{448 fijo} & \textbf{(146, 0, 448)} & \textbf{95,6\,\%} & \textbf{89,7\,\%} & \textbf{88,0\,\%} \\
-    480 (todo el alto) & (130, 0, 480) & 98,5\,\% & 95,9\,\% & 93,5\,\% \\
+    Central de timm & (110, 30, 420) & 84,0 & 74,7 & 71,2 \\
+    420 centrado en el plato & (160, 13, 420) & 90,4 & 82,5 & 79,9 \\
+    \textbf{448 fijo} & \textbf{(146, 0, 448)} & \textbf{95,6} & \textbf{89,7} & \textbf{88,0} \\
+    480 (todo el alto) & (130, 0, 480) & 98,5 & 95,9 & 93,5 \\
     \bottomrule
   \end{tabular}
   \caption[Elección del recorte]{Parte de la máscara de plato y comida que queda
   dentro de cada recorte, en 60 platos de entrenamiento. La máscara incluye el
-  borde del plato, así que la comida queda cubierta en mayor proporción.
-  Elaboración propia.}
+  borde del plato, así que la comida queda cubierta en mayor proporción. En
+  negrita, el recorte elegido. Elaboración propia.}
   \label{tab:recorte}
 \end{table}
 
-Se eligió el cuadrado fijo de 448 píxeles en (146, 0), reescalado a 224: es
-exactamente la mitad, cada píxel de entrada corresponde a un bloque de
-2$\times$2 de la foto, y deja fuera los platos vecinos que aparecen a la
+Se eligió el cuadrado fijo de 448 píxeles en (146, 0), que reescalado a 224
+queda exactamente a la mitad (cada píxel de entrada corresponde a un bloque de
+2$\times$2 de la foto) y deja fuera los platos vecinos que aparecen a la
 izquierda en algunas imágenes. Todos los modelos usan el mismo recorte y la
 misma resolución de entrada.
 
@@ -81,23 +87,23 @@ excluye si cumple alguna de estas reglas:
   \item algún ingrediente pesa más de 1.500\,g.
 \end{itemize}
 
-Las reglas marcan 20 platos. Se añadió a mano un plato cuyas imágenes muestran
-un teléfono en lugar de comida, señalado en una incidencia del repositorio
-oficial. Los 21 platos se quitan del entrenamiento y de la validación. Solo dos
-están en la partición cenital, los dos en entrenamiento, y ninguno en prueba,
-así que el conjunto de prueba cenital no cambia.
+Las reglas marcan 20 platos, a los que se añadió a mano uno cuyas imágenes
+muestran un teléfono en lugar de comida, señalado en una incidencia del
+repositorio oficial. Los 21 platos se quitan del entrenamiento y de la
+validación. Solo dos de ellos están en la partición cenital, ambos en
+entrenamiento, por lo que el conjunto de prueba cenital no cambia.
 
 \section{Particiones y escaneos incrementales}
 \label{sec:particiones}
 
-Nutrition5k escanea un plato, le añade un ingrediente y lo vuelve a escanear;
-cada escaneo es un plato distinto en los datos
+En Nutrition5k se escanea un plato, se le añade un ingrediente y se vuelve a
+escanear, y cada escaneo es un plato distinto en los datos
 \citep{thamesNutrition5kAutomaticNutritional2021}. Dos escaneos seguidos se
 consideran del mismo plato físico si están separados como mucho 300\,s y el
 segundo contiene todos los ingredientes del primero con al menos los mismos
-gramos. Esta regla reproduce la agrupación de la partición oficial: solo 2 de
-2.499 enlaces de este tipo cruzan entrenamiento y prueba. Con ella, los 5.006
-platos forman 2.207 grupos.
+gramos. Esta regla reproduce la agrupación de la partición oficial, ya que
+solo 2 de 2.499 enlaces de este tipo cruzan entrenamiento y prueba. Con ella,
+los 5.006 platos forman 2.207 grupos.
 
 La validación aparta el 10\,\% de los platos de entrenamiento por grupos
 enteros, para que ningún plato físico quede a la vez en entrenamiento y en
@@ -116,22 +122,22 @@ fuga se trata como una limitación.
 Para cada objetivo (masa, calorías, grasa, carbohidratos y proteína) se
 calculan:
 
-\begin{itemize}
-  \item el \textbf{MAE}, error absoluto medio, en gramos o kilocalorías;
-  \item el \textbf{PMAE}, el MAE dividido por la media real del objetivo en el
-  conjunto evaluado, en porcentaje:
-  $\text{PMAE} = \sum_i |\hat{y}_i - y_i| \,/\, \sum_i y_i \times 100$;
-  \item el \textbf{PMAE medio}, la media sin pesos de los cinco PMAE, que da un
-  único número por modelo para ordenarlos;
-  \item el RMSE y el $R^2$, como métricas secundarias.
-\end{itemize}
+\begin{description}[leftmargin=0.45cm,labelindent=0cm,itemsep=0.1\baselineskip]
+  \item[MAE.] Error absoluto medio, en gramos o kilocalorías.
+  \item[PMAE.] El MAE dividido por la media real del objetivo en el conjunto
+  evaluado, en porcentaje:
+  $\text{PMAE} = \sum_i |\hat{y}_i - y_i| \,/\, \sum_i y_i \times 100$.
+  \item[PMAE medio.] La media sin pesos de los cinco PMAE, que da un único
+  número por modelo para ordenarlos.
+\end{description}
 
-El PMAE no es el MAPE: el MAPE promedia el error relativo de cada plato, así que
-lo dominan los platos pequeños y no está definido cuando un valor real es 0, lo
-que pasa en algunos macronutrientes de Nutrition5k. Es el mismo protocolo que
-el artículo original \citep{thamesNutrition5kAutomaticNutritional2021}, aunque
-algunos trabajos llaman MAPE a lo que aquí es PMAE
-\citep{bianco2DPredictionNutritional2025}.
+Como métricas secundarias se calculan el RMSE y el $R^2$. El PMAE no debe
+confundirse con el MAPE, que promedia el error relativo de cada plato, por lo
+que lo dominan los platos pequeños y no está definido cuando un valor real es
+0, algo que ocurre en algunos macronutrientes de Nutrition5k. El PMAE sigue el
+protocolo del artículo original
+\citep{thamesNutrition5kAutomaticNutritional2021}, aunque algunos trabajos
+llaman MAPE a lo que aquí es PMAE \citep{bianco2DPredictionNutritional2025}.
 
 Cada configuración final se entrena con las semillas 0, 1 y 2 y se da la media y
 la desviación típica entre semillas. Además, a petición de la dirección, se
@@ -141,35 +147,35 @@ entre platos y su percentil 95.
 \section{Intervalos de confianza y comparación por pares}
 \label{sec:intervalos}
 
-El error medio depende de qué platos han tocado en prueba. Para medir esa
-incertidumbre se usa un \emph{bootstrap} de percentiles con 10.000 remuestreos
-sobre el error de cada plato, promediado antes sobre las tres semillas. Como los
-507 platos de prueba salen de 206 platos físicos, lo que se remuestrea son
-platos físicos enteros. Tratar los platos como independientes daría intervalos
-entre un 20 y un 36\,\% más estrechos, demasiado optimistas. El intervalo
-recoge la variación por la elección de los platos, no la de las semillas.
+El error medio depende de qué platos forman el conjunto de prueba. Para medir
+esa incertidumbre se usa un \emph{bootstrap} de percentiles con 10.000
+remuestreos sobre el error de cada plato, promediado antes sobre las tres
+semillas. Como los 507 platos de prueba salen de 206 platos físicos, se
+remuestrean platos físicos enteros. Tratar los platos como independientes daría
+intervalos entre un 20 y un 36\,\% más estrechos y, por tanto, demasiado
+optimistas. El intervalo no incluye la variación entre semillas.
 
 Dos modelos se evalúan con los mismos platos, así que dos intervalos que se
 solapan no implican un empate. Para compararlos se resta, en cada plato, el
 error de un modelo menos el del otro, y se calcula el intervalo de esa
 diferencia media con el mismo \emph{bootstrap}. Si el intervalo no contiene el
-0, la diferencia no se explica por los platos que han tocado en prueba.
+0, la diferencia no se explica por la elección de los platos de prueba.
 
 \section{Cuándo una diferencia cuenta}
 \label{sec:umbral}
 
-Entrenar el mismo modelo con otra semilla cambia su error. Para no tomar ruido
-por mejora, se fijó un umbral a partir de los finalistas entrenados con las
-semillas 0, 1 y 2 (capítulo~\ref{chap:modelos}). La desviación típica entre
-semillas, agrupada sobre los modelos, fue de 0,45 puntos de PMAE medio. La
-diferencia entre dos medias de tres semillas tiene una desviación típica de
-$0{,}45\sqrt{2/3}$, y el umbral es el doble de ese valor:
+Entrenar el mismo modelo con otra semilla cambia su error. Para no confundir
+ese ruido con una mejora se fijó un umbral a partir de los finalistas,
+entrenados con las semillas 0, 1 y 2 (capítulo~\ref{chap:modelos}). La
+desviación típica entre semillas, agrupada sobre los modelos, fue de 0,45
+puntos de PMAE medio. La diferencia entre dos medias de tres semillas tiene una
+desviación típica de $0{,}45\sqrt{2/3}$, y el umbral es el doble de ese valor:
 \[
   2 \times 0{,}45 \times \sqrt{2/3} \approx 0{,}73 \text{ puntos.}
 \]
-Un cambio se adopta si mejora la validación en más de 0,73 puntos. Si no llega,
-se queda la opción más sencilla. Los cambios de receta se criban primero con la
-semilla~0, y solo los que pasan reciben las semillas~1 y~2.
+Un cambio se adopta si mejora la validación en más de 0,73 puntos y, en caso
+contrario, se mantiene la opción más sencilla. Los cambios de receta se criban
+primero con la semilla~0, y solo los que pasan reciben las semillas~1 y~2.
 
 \section{Línea base}
 

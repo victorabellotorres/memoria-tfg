@@ -114,8 +114,8 @@ escenarios:
   validación de NutritionVerse-Real (265 fotos de 67 platos). La métrica
   principal es la media de los tres PMAE medios.
   \item[Usuarios.] Ocho usuarios con la misma cámara de móvil se
-  reparten los 158 platos de entrenamiento de NutritionVerse-Real, por plato:
-  unos 20 platos y entre 76 y 80 fotos cada uno. Todos se evalúan en la
+  reparten por plato los 158 platos de entrenamiento de NutritionVerse-Real,
+  con unos 20 platos y entre 76 y 80 fotos cada uno. Todos se evalúan en la
   validación de NutritionVerse-Real. Es el caso en que cada cliente tiene muy
   pocos datos.
 \end{description}
@@ -132,8 +132,8 @@ Se comparan tres niveles de adaptación:
   aplica a las cuatro capas lineales de los 6 últimos bloques, los mismos que
   ajusta la receta común (0,29 millones de parámetros). En MobileNetV2 se aplica
   a las 34 convoluciones de 1$\times$1, que contienen el 95,5\,\% de los pesos
-  del \emph{backbone} (0,15 millones); una convolución de 1$\times$1 es una
-  transformación lineal por píxel, así que LoRA se aplica igual.
+  del \emph{backbone} (0,15 millones). Como una convolución de 1$\times$1 es
+  una transformación lineal por píxel, LoRA se aplica igual.
   \item[El modelo completo.] Lo que entrena la receta común.
 \end{description}
 
@@ -150,8 +150,8 @@ figura~\ref{fig:fed-esquema}: local, central y federada. Dentro de la federada
 se probaron FedAvg, FedProx, FedPer, FedBN, FFA-LoRA,
 SCAFFOLD, FedNova, FedAvgM y FedAdam, además de privacidad diferencial a nivel
 de usuario, participación parcial y actualizaciones en 8 bits. SCAFFOLD y
-FedNova se definen para descenso de gradiente simple; aquí el optimizador local
-es AdamW, así que su uso es una adaptación.
+FedNova se definen para descenso de gradiente simple y aquí el optimizador
+local es AdamW, por lo que su uso es una adaptación.
 
 Una época es una pasada completa por las fotos de entrenamiento. El
 entrenamiento federado se divide en rondas: en cada una los clientes parten del
@@ -163,11 +163,11 @@ aproximadamente lo mismo que las de Nutrition5k. Todos los métodos ven las
 mismas muestras con la receta común, y FedAvg pondera a cada cliente por sus
 muestras, de modo que el entrenamiento central y el federado solo se
 diferencian en dónde se dan los pasos y en el promedio. No se elige la mejor
-ronda, sino que se informa siempre de la última. El único valor ajustado es la tasa de aprendizaje de
-LoRA, elegida entre $3\cdot10^{-4}$, $10^{-3}$ y $3\cdot10^{-3}$ con una
-validación de OmniFood8K que no se usa para informar. Gana $3\cdot10^{-3}$;
-con ella el entrenamiento central de DINOv2-S divergió y, por una regla fijada
-antes de ver más resultados, se repitió con $10^{-3}$.
+ronda, sino que se informa siempre de la última. El único valor ajustado es la
+tasa de aprendizaje de LoRA, elegida entre $3\cdot10^{-4}$, $10^{-3}$ y $3\cdot10^{-3}$ con una
+validación de OmniFood8K que no se usa para informar. La mejor es
+$3\cdot10^{-3}$, aunque con ella el entrenamiento central de DINOv2-S divergió
+y, por una regla fijada antes de ver más resultados, se repitió con $10^{-3}$.
 
 En total son 174 ejecuciones. Las comparaciones principales tienen dos o tres
 semillas, y el resto una. Entre las semillas 0 y 1 la métrica principal cambia
@@ -179,8 +179,8 @@ diferencias de 3 a 30 puntos.
 
 Antes de federar nada conviene saber cuánto del modelo hay que tocar para
 aprender una cámara nueva. La figura~\ref{fig:escalera} lo mide en el caso más
-simple: el centro de NutritionVerse-Real adapta el modelo con sus propias 624
-fotos, sin intercambiar nada, entrenando cada vez más parámetros.
+simple, en el que el centro de NutritionVerse-Real adapta el modelo con sus
+propias 624 fotos, sin intercambiar nada, entrenando cada vez más parámetros.
 
 \begin{figure}[htbp]
   \centering
@@ -353,9 +353,10 @@ cuarta parte.
 El resto de variantes no aporta nada. FedProx, FFA-LoRA y FedBN no dan una
 mejora clara sobre FedAvg. FedAvgM y FedAdam empeoran en todas las pruebas,
 aunque FedAdam no se ajustó. SCAFFOLD ayuda a MobileNetV2 pero empeora mucho en
-otros casos, y FedNova empata entre centros. Esto coincide con lo publicado, ya
-que partiendo de pesos preentrenados los optimizadores federados se diferencian
-poco (sección~\ref{sec:sota-federado}).
+otros casos, y FedNova empata entre centros. Es coherente con lo publicado, ya
+que partir de un modelo preentrenado reduce la distancia entre FedAvg y el
+entrenamiento central (sección~\ref{sec:sota-federado}) y deja poco margen de
+mejora a las variantes.
 
 \section{Un modelo para dos cámaras}
 \label{sec:fed-dos-camaras}

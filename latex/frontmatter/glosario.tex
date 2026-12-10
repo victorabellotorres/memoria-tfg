@@ -1,0 +1,40 @@
+\chapter*{Siglas y términos}
+\addcontentsline{toc}{chapter}{Siglas y términos}
+
+{\small
+\begin{description}[style=sameline, leftmargin=3.0cm, labelwidth=2.8cm,
+  labelsep=0.2cm, itemsep=0.1\baselineskip]
+  \item[Ajuste fino] Entrenamiento de un modelo preentrenado con los datos de
+  la tarea, en todas sus capas o solo en las últimas.
+  \item[\emph{Backbone}] Parte del modelo que convierte la imagen en un vector
+  de características.
+  \item[Cabeza] Capas finales que convierten ese vector en los cinco valores
+  nutricionales.
+  \item[Cliente] En aprendizaje federado, cada poseedor de fotos que entrena en
+  local. En este trabajo es un centro o un usuario.
+  \item[Cuantización] Representación de los pesos y las activaciones del modelo
+  con menos bits. En int8 ambos son enteros de 8 bits, en w8a16 los pesos son de
+  8 bits y las activaciones de 16, y fp16 es coma flotante de 16 bits.
+  \item[Destilación] Entrenamiento de un modelo pequeño para que imite las
+  representaciones de uno grande.
+  \item[\emph{Edge}] Ejecución del modelo en el propio dispositivo, sea un
+  móvil o una placa, en lugar de en un servidor.
+  \item[Época] Una pasada completa por las fotos de entrenamiento.
+  \item[FedAvg] Método de aprendizaje federado en el que un servidor promedia
+  los pesos de los clientes, ponderados por su número de muestras.
+  \item[LoRA] \emph{Low-Rank Adaptation}. Matrices pequeñas que se suman a los
+  pesos del modelo y que son lo único que se entrena.
+  \item[NPU] \emph{Neural Processing Unit}. Acelerador del móvil dedicado a las
+  redes neuronales.
+  \item[ONNX] Formato de intercambio al que se exportan los modelos entrenados
+  antes de convertirlos para cada dispositivo.
+  \item[PMAE] Error absoluto medio (MAE) dividido por la media real del
+  objetivo, en porcentaje. El PMAE medio es la media de los cinco objetivos.
+  \item[Ronda] En aprendizaje federado, un ciclo en el que los clientes
+  entrenan en local y el servidor promedia sus pesos.
+  \item[Semilla] Valor que fija la aleatoriedad de un entrenamiento. Repetirlo
+  con varias semillas mide el ruido entre ejecuciones.
+  \item[Umbral] Diferencia mínima de PMAE medio en validación (0,73 puntos)
+  para considerar que un cambio supone una mejora.
+\end{description}
+}

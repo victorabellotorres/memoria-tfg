@@ -2,6 +2,8 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+% Latin Modern: el mismo diseño que Computer Modern, pero vectorial (sin lmodern, T1 incrusta mapas de bits).
+\usepackage{lmodern}
 \usepackage[english,catalan,spanish]{babel}
 \usepackage{geometry}
 \usepackage{setspace}
@@ -21,6 +23,8 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[numbers,compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+% Mejor justificación: menos guiones y menos líneas que se salen del margen.
+\usepackage{microtype}
 
 \geometry{margin=2.8cm}
 \setstretch{1.25}
@@ -96,6 +100,9 @@
 \renewcommand{\tablename}{Tabla}
 \addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
+
+\clearpage
+\input{frontmatter/glosario}
 
 \clearpage
 \pagenumbering{arabic}
