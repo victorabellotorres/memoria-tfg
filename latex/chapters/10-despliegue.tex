@@ -259,13 +259,30 @@ cuatro núcleos Cortex-A53, y 2 o 4\,GB de memoria según la variante
 se ha encontrado documentación que permita usar su GPU o su NPU desde ONNX, así
 que los modelos corren en la CPU con ONNX Runtime, en coma flotante.
 
-La placa sirve una página web por su propia red WiFi. Quien se conecta puede
-hacer una foto con la cámara de la placa, subir una desde su móvil o elegir uno
-de los doce platos de prueba de Nutrition5k, con su valor real. La página
-muestra los cinco valores que predice cada modelo, el tiempo que ha tardado la
-placa, los pasos del preprocesado, que es el mismo que en el entrenamiento
-(sección~\ref{sec:vista-recorte}), y un mapa de las zonas de la imagen que más
-pesan en la predicción. Las fotos se analizan en memoria y no se guardan. La
+La placa sirve una página web por su propia red WiFi
+(figura~\ref{fig:demostrador}). Quien se conecta puede hacer una foto con la
+cámara de la placa, subir una desde su móvil o elegir uno de los doce platos de
+prueba de Nutrition5k, con su valor real. La lista de modelos indica para cada
+uno su error en prueba y su tiempo por foto medido en la placa, y la lectura
+muestra los cinco valores que predice cada modelo junto al valor real. Un
+bloque aparte enseña lo que está haciendo la placa con datos leídos del propio
+dispositivo: el chip, la frecuencia de cada núcleo, la temperatura, la memoria
+libre y la que ocupa el servidor, los modelos cargados y el banco de pruebas de
+cada modelo. La página enseña también los pasos del preprocesado, que es el
+mismo que en el entrenamiento (sección~\ref{sec:vista-recorte}), y un mapa de
+las zonas de la imagen que más pesan en la predicción. Las fotos se analizan en
+memoria y no se guardan.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{demostrador.png}
+  \caption[Demostrador en la Arduino UNO Q]{Página del demostrador servida
+  por la placa, con un plato de prueba de Nutrition5k analizado por MobileNetV2
+  y DINOv2-S destilado. Debajo de cada cifra aparecen el valor real y la
+  diferencia. Elaboración propia; la foto es de Nutrition5k
+  \citep{thamesNutrition5kAutomaticNutritional2021}.}
+  \label{fig:demostrador}
+\end{figure} La
 página ofrece además ejemplos de los límites medidos en el
 capítulo~\ref{chap:resultados}: los platos que fallan todos los modelos, fotos
 de las otras dos cámaras para comparar un modelo de Nutrition5k con uno
