@@ -2,40 +2,43 @@
 \chapter*{Resum}
 \addcontentsline{toc}{chapter}{Resum}
 
-Aquest treball estudia com estimar la massa, les calories, els greixos, els
-hidrats de carboni i les proteïnes d'un plat a partir d'una sola fotografia
-zenital, i quant costa fer-ho en un dispositiu amb recursos limitats. Amb un
-mateix protocol sobre Nutrition5k es comparen una línia base que prediu la mitjana,
-dotze models preentrenats de quatre famílies i dos models grans de referència.
-Es fan servir tres llavors i un llindar explícit per separar una millora del
-soroll.
+Aquest treball estudia l'estimació de la massa, les calories, els greixos, els
+hidrats de carboni i les proteïnes d'un plat a partir d'una única fotografia
+zenital, i el cost d'executar-la en dispositius amb recursos limitats. Amb un
+mateix protocol sobre Nutrition5k es comparen una línia base que prediu la
+mitjana, dotze models preentrenats de quatre famílies i dos models grans de
+referència, amb tres llavors i un llindar explícit per distingir una millora
+del soroll.
 
-S'escullen tres models: MobileNetV2 (lleuger), DINOv2-S (equilibri) i DINOv2-L
-(precisió). En prova obtenen un PMAE mitjà del 22,37\,\%, el 19,15\,\% i el
-17,02\,\% (mitjana de tres llavors), davant del 73,27\,\% de la línia base.
-Destil·lar les representacions de DINOv2-L a DINOv2-S en baixa l'error al
-18,33\,\% sense canviar-ne el cost. L'error que queda és del plat i no del
-model: entre el 80 i el 85\,\% de la seva variabilitat depèn de quin plat és,
-i en els plats que fallen tots els models part del menjar no es veu.
+S'escullen tres models: MobileNetV2 com a model lleuger, DINOv2-S
+com a equilibri i DINOv2-L com el més precís. En prova obtenen un PMAE mitjà
+del 22,37\,\%, el 19,15\,\% i el 17,02\,\% (mitjana de tres llavors), davant
+del 73,27\,\% de la línia base. Destil·lar les representacions de DINOv2-L a
+DINOv2-S en redueix l'error al 18,33\,\% sense canviar-ne el cost. L'error
+restant depèn sobretot del plat, ja que entre el 80 i el 85\,\% de la seva
+variabilitat es deu a quin plat és, i en els plats que fallen tots els models
+part del menjar no es veu.
 
-Els sis finalistes i DINOv2-L s'exporten a ONNX i es quantitzen i es mesuren en
-quatre mòbils amb processador Snapdragon mitjançant Qualcomm AI Hub, amb l'error
-mesurat al mateix dispositiu. En un Galaxy S25, MobileNetV2 en int8 triga
-0,25\,ms per imatge a la NPU i DINOv2-L, en coma flotant, 17,1\,ms, sense
-perdre precisió. Que un model aguanti la quantització no depèn de la seva
-família, sinó del rang de les seves activacions: una mesura feta al portàtil
-ordena els models igual que la pèrdua mesurada al mòbil. Als mòbils de
-gamma mitjana només els models quantitzats aprofiten la NPU. En una placa
-Arduino UNO Q, sense accelerador, MobileNetV2 triga 68\,ms per foto.
+Els sis finalistes i DINOv2-L s'exporten a ONNX, es quantitzen i es mesuren en
+quatre mòbils Snapdragon mitjançant Qualcomm AI Hub, amb
+l'error mesurat al mateix dispositiu. En un Galaxy S25, MobileNetV2 quantitzat
+a 8 bits triga 0,25\,ms per imatge a la NPU, i DINOv2-L, en coma
+flotant, 17,1\,ms, sense perdre precisió. La pèrdua de
+precisió en quantitzar s'explica pel rang de les activacions de cada model i no
+per la seva família, i una mesura feta al portàtil ordena els models igual que
+la pèrdua mesurada al mòbil. Als mòbils de gamma mitjana només els models
+quantitzats aprofiten la NPU. En una placa Arduino UNO Q, sense accelerador,
+MobileNetV2 triga 68\,ms per foto, i sobre aquesta s'ha construït un
+demostrador web.
 
 Fora de Nutrition5k els models fallen més que una constant (78--86\,\% a les
-fotos de mòbil de NutritionVerse-Real), perquè llegeixen la massa de la mida
-aparent del plat: reenquadrar la foto corregeix l'escala, però no l'ordre dels
-plats. Aprenen una altra càmera quan veuen fotos etiquetades d'aquesta
-càmera. Com a extensió s'estudia com adaptar-los
-sense reunir aquestes fotos, amb adaptadors LoRA i aprenentatge federat. LoRA
-iguala l'ajust del model complet enviant entre 3 i 13 vegades menys dades. Amb
-centenars de fotos per client n'hi ha prou amb un adaptador per client. Amb
-unes 80 fotos per usuari cal federar-lo, i l'error baixa del 51--54\,\% al
-23\,\% (DINOv2-S) i al 28\,\% (MobileNetV2).
+fotos de mòbil de NutritionVerse-Real), perquè estimen la massa a partir de la
+mida aparent del plat. Reenquadrar la foto corregeix l'escala, però no l'ordre
+dels plats. L'error es corregeix quan el model veu
+fotos etiquetades de la nova càmera, i com a extensió s'estudia com adaptar-lo
+sense reunir aquestes fotos, amb adaptadors LoRA i aprenentatge federat.
+LoRA iguala l'ajust del model complet enviant entre 3 i 13 vegades menys dades.
+Amb centenars de fotos per client n'hi ha prou amb un adaptador per client,
+mentre que amb unes 80 fotos per usuari cal federar-lo, i l'error baixa del
+51--54\,\% al 23\,\% (DINOv2-S) i al 28\,\% (MobileNetV2).
 \end{otherlanguage}

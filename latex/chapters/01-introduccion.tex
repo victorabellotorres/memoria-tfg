@@ -186,20 +186,25 @@ Las contribuciones son las siguientes:
   \item El error de siete modelos medido en el propio dispositivo, en cuatro
   móviles y una placa, con ocho variantes de precisión y \emph{runtime}, y un mapa de qué necesita
   cada modelo en cada dispositivo (capítulo~\ref{chap:despliegue}).
-  \item Una explicación medible de por qué la cuantización rompe unos modelos y
-  otros no: los niveles útiles que le quedan a la activación peor tratada, que
-  ordenan los modelos igual que la pérdida medida en el móvil
-  (sección~\ref{sec:niveles}).
-  \item Un análisis de dónde está el error que queda: es del plato y no del
-  modelo, y los platos que fallan todos los modelos esconden parte de la comida
+  \item Una explicación medible de por qué la cuantización degrada unos
+  modelos y otros no, basada en los niveles útiles que le quedan a la
+  activación peor tratada, que ordenan los modelos igual que la pérdida medida
+  en el móvil (sección~\ref{sec:niveles}).
+  \item Un análisis del error restante, que depende sobre todo del plato y
+  muy poco del modelo, y que muestra que en los platos que fallan todos los
+  modelos parte de la comida queda oculta
   (sección~\ref{sec:analisis-errores}).
-  \item La comprobación de que los modelos leen la masa del tamaño aparente
-  del plato, de modo que con otra cámara pierden la escala y también el orden
-  de los platos, y una receta para adaptarlos con LoRA y aprendizaje federado (sección~\ref{sec:res-unificado} y
+  \item La comprobación de que los modelos estiman la masa a partir del tamaño
+  aparente del plato, de modo que con otra cámara pierden la escala y también
+  el orden de los platos, y una receta para adaptarlos con LoRA y aprendizaje
+  federado sin reunir las fotos (sección~\ref{sec:res-unificado} y
   capítulo~\ref{chap:federado}).
-  \item Varios resultados negativos documentados: cambios de receta,
-  profundidad e ingredientes, optimizadores federados y privacidad diferencial
-  con pocos usuarios.
+  \item Un demostrador web que ejecuta los modelos en una placa Arduino UNO Q
+  (sección~\ref{sec:demostrador}) y el código que reproduce todos los
+  experimentos (anexo~\ref{app:reproducibilidad}).
+  \item Varios resultados negativos documentados, entre ellos los cambios de
+  receta, el uso de profundidad e ingredientes, los optimizadores federados y
+  la privacidad diferencial con pocos usuarios.
 \end{enumerate}
 
 \section{Estructura de la memoria}

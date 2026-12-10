@@ -2,38 +2,41 @@
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-This work studies how to estimate the mass, calories, fat, carbohydrate and
-protein of a dish from a single overhead photo, and what it costs to do so on a
-device with limited resources. Under one protocol on Nutrition5k, it compares a baseline that
-predicts the mean, twelve pretrained models from four families and two large reference
-models, with three seeds and an explicit threshold to tell an improvement from
-noise.
+This work studies the estimation of the mass, calories, fat, carbohydrate and
+protein of a dish from a single overhead photo, and the cost of running it on
+devices with limited resources. Under one protocol on Nutrition5k, it compares
+a baseline that predicts the mean, twelve pretrained models from four families
+and two large reference models, with three seeds and an explicit threshold to
+tell an improvement from noise.
 
-Three models are chosen: MobileNetV2 (light), DINOv2-S (balanced) and DINOv2-L
-(most accurate). On the test set they reach a mean PMAE of 22.37\,\%,
-19.15\,\% and 17.02\,\% (mean of three seeds), against 73.27\,\% for the
-baseline. Distilling the representations of DINOv2-L into DINOv2-S lowers its
-error to 18.33\,\% at the same cost. The remaining error belongs to the dish,
-not the model: 80 to 85\,\% of its variability depends on which dish it is,
-and in the dishes every model gets wrong part of the food cannot be seen.
+Three models are chosen: MobileNetV2 as the light model, DINOv2-S as the
+balanced one and DINOv2-L as the most accurate. On the test set they reach a
+mean PMAE of 22.37\,\%, 19.15\,\% and 17.02\,\% (mean of three seeds), against
+73.27\,\% for the baseline. Distilling the representations of DINOv2-L into
+DINOv2-S lowers its error to 18.33\,\% at the same cost. The remaining error
+depends mostly on the dish, since 80 to 85\,\% of its variability is due to
+which dish it is, and in the dishes every model gets wrong part of the food
+cannot be seen.
 
-The six finalists and DINOv2-L are exported to ONNX, then quantised and measured
-on four phones with Snapdragon processors through Qualcomm AI Hub, with the
-error measured on the device itself. On a Galaxy S25, MobileNetV2 in int8 takes
-0.25\,ms per image on the NPU and DINOv2-L, in floating point, 17.1\,ms, with no
-loss of accuracy. Whether a model survives quantisation does not depend on its
-family but on the range of its activations: a measurement taken on the laptop
-ranks the models as the loss measured on the phone does. On mid-range phones
-only the quantised models use the NPU. On an Arduino UNO Q board, with no
-accelerator, MobileNetV2 takes 68\,ms per photo.
+The six finalists and DINOv2-L are exported to ONNX, quantised and measured on
+four Snapdragon phones through Qualcomm AI Hub, with the error
+measured on the device itself. On a Galaxy S25, MobileNetV2 quantised to 8 bits
+takes 0.25\,ms per image on the NPU, and DINOv2-L, in floating point,
+17.1\,ms, with no loss of accuracy. The accuracy lost to
+quantisation is explained by the range of each model's activations rather than
+by its family, and a measurement taken on the laptop ranks the models as the
+loss measured on the phone does. On mid-range phones only the quantised models
+use the NPU. On an Arduino UNO Q board, with no accelerator, MobileNetV2 takes
+68\,ms per photo, and a web demonstrator runs on that board.
 
 Outside Nutrition5k the models are worse than a constant (78--86\,\% on the
-phone photos of NutritionVerse-Real), because they read mass from the apparent
-size of the plate: reframing the photo fixes the scale but not the order of the
-dishes. They learn another camera once they see labelled photos from it. As an extension, the work studies how to adapt
-them without pooling those photos, with LoRA adapters and federated learning.
-LoRA matches fine-tuning the whole model while sending 3 to 13 times less data.
-With hundreds of photos per client, one adapter per client is enough. With
-about 80 photos per user the adapter has to be federated, and the error falls
-from 51--54\,\% to 23\,\% (DINOv2-S) and 28\,\% (MobileNetV2).
+phone photos of NutritionVerse-Real), because they estimate mass from the
+apparent size of the plate. Reframing the photo corrects the scale but not the
+order of the dishes. The error is corrected once the model sees
+labelled photos from the new camera, and as an extension the work studies how
+to adapt it without pooling those photos, using LoRA adapters and federated
+learning. LoRA matches fine-tuning the whole model while sending 3 to 13 times
+less data. With hundreds of photos per client one adapter per client is enough,
+whereas with about 80 photos per user the adapter has to be federated, and the
+error falls from 51--54\,\% to 23\,\% (DINOv2-S) and 28\,\% (MobileNetV2).
 \end{otherlanguage}

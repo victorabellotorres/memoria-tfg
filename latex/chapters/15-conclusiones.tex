@@ -3,64 +3,85 @@
 
 \section{Objetivos}
 
-Estado de los objetivos específicos del capítulo~\ref{chap:alcance}:
+La tabla~\ref{tab:objetivos-estado} resume qué se ha hecho para cada objetivo
+específico del capítulo~\ref{chap:alcance} y dónde se describe.
 
-\begin{enumerate}
-  \item Revisión de enfoques: hecha (capítulo~\ref{chap:estado-arte}).
-  \item Datos reproducibles con particiones y etiquetas verificadas: hecho
-  (capítulo~\ref{chap:datos}).
-  \item Línea base: hecha, PMAE medio del 73,27\,\% en prueba.
-  \item Modelos de distinta capacidad: doce \emph{backbones} de cuatro familias
-  y dos referencias grandes (capítulo~\ref{chap:modelos}).
-  \item Comparación con las mismas particiones y métricas: hecha, con tres
-  semillas e intervalos de confianza (capítulo~\ref{chap:resultados}).
-  \item Tamaño, latencia y memoria: tamaño y latencia de siete modelos medidos
-  en cuatro móviles, y pico de memoria al cargar el modelo en el Galaxy S25
-  (capítulo~\ref{chap:despliegue}).
-  \item Ejecución en el entorno \emph{edge}: hecha en móviles Snapdragon, con
-  el error medido en el propio dispositivo, y en una Arduino UNO Q con un
-  demostrador web (sección~\ref{sec:demostrador}); \pendiente{cámara cenital y
-  prueba con platos propios}.
-  \item Análisis de errores y limitaciones: hecho
-  (sección~\ref{sec:analisis-errores}).
-\end{enumerate}
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+     & Objetivo & Resultado & Dónde \\
+    \midrule
+    1 & Revisar los enfoques existentes & Revisión del estado del arte &
+    Cap.~\ref{chap:estado-arte} \\
+    2 & Datos reproducibles, con particiones y etiquetas verificadas &
+    Flujo de datos reproducible, con las etiquetas erróneas excluidas y la
+    validación separada por grupos de escaneo & Cap.~\ref{chap:datos} \\
+    3 & Línea base & PMAE medio del 73,27\,\% en prueba &
+    Cap.~\ref{chap:resultados} \\
+    4 & Modelos de distinta capacidad & Doce \emph{backbones} de cuatro
+    familias y dos referencias grandes & Cap.~\ref{chap:modelos} \\
+    5 & Comparación con las mismas particiones y métricas & Tres semillas e
+    intervalos de confianza & Cap.~\ref{chap:resultados} \\
+    6 & Tamaño, latencia y memoria & Tamaño y latencia de siete modelos en
+    cuatro móviles, y pico de memoria al cargar el modelo en el Galaxy S25 &
+    Cap.~\ref{chap:despliegue} \\
+    7 & Ejecución en el entorno \emph{edge} & Móviles Snapdragon, con el error
+    medido en el propio dispositivo, y demostrador web en una Arduino UNO Q &
+    Sec.~\ref{sec:demostrador} \\
+    8 & Análisis de errores y limitaciones & Origen del error restante y
+    revisión de los platos más difíciles & Sec.~\ref{sec:analisis-errores} \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Estado de los objetivos]{Objetivos específicos del
+  capítulo~\ref{chap:alcance} y resultado obtenido en cada uno. Elaboración
+  propia.}
+  \label{tab:objetivos-estado}
+\end{table}
+
+\pendiente{cámara cenital y prueba con platos propios en el demostrador
+(objetivo 7).}
 
 \section{Conclusiones}
 
 La pregunta de investigación era qué compromiso entre error nutricional y coste
 computacional ofrecen distintos modelos visuales en dispositivos con recursos
-limitados. La respuesta, por las tres preguntas de la
-sección~\ref{sec:contribuciones}, es la siguiente.
+limitados. Se responde siguiendo las tres preguntas de la
+sección~\ref{sec:contribuciones}.
 
-\paragraph{Qué.} Una foto cenital basta para una estimación útil dentro de
-Nutrition5k: los modelos reducen el error de la línea base del 73\,\% a entre
-el 17 y el 22\,\%. El error baja despacio y el coste sube deprisa: de
-MobileNetV2 a DINOv2-S se ganan 3,2 puntos por 8 veces más latencia, y de
-DINOv2-S a DINOv2-L otros 2,1 por 8 veces más latencia y 50 veces más tamaño.
-No hay un único modelo ganador, porque la frontera entre error y latencia
-cambia con el dispositivo.
+\paragraph{Qué.} Dentro de Nutrition5k, una foto cenital basta para obtener una
+estimación útil, ya que los modelos reducen el error de la línea base del
+73\,\% a entre el 17 y el 22\,\%. A partir de ahí el error baja despacio
+mientras que el coste sube deprisa. De MobileNetV2 a DINOv2-S se ganan 3,2
+puntos a cambio de 8 veces más latencia, y de DINOv2-S a DINOv2-L otros 2,1 a
+cambio de 8 veces más latencia y 50 veces más tamaño. No hay un único modelo
+ganador, porque la frontera entre error y latencia cambia con el dispositivo.
 
-\paragraph{Por qué.} Dos tercios de la mejora sobre la línea base vienen del
+\paragraph{Por qué.} Dos tercios de la mejora sobre la línea base se deben al
 preentrenamiento, y afinar la receta no aporta nada que supere el ruido entre
-semillas. Que un modelo aguante la cuantización no depende de su familia, sino
-del rango de sus activaciones, que se puede medir antes de desplegar. Y el
-error que queda es del plato, no del modelo: los platos difíciles lo son para
-todos, y en los peores la comida que más calorías aporta no se ve. Ahí un
-modelo mayor no ayuda; haría falta otra información.
+semillas. La pérdida de precisión al cuantizar depende del rango de las
+activaciones de cada modelo, que se puede medir antes de desplegar, y no de su
+familia. El error restante depende sobre todo del plato. Los platos difíciles
+lo son para todos los modelos, y en los peores no se ve la comida que más
+calorías aporta, por lo que un modelo mayor no ayuda y haría falta otra
+información.
 
-\paragraph{Para qué.} MobileNetV2 es el modelo que corre bien en los cuatro
-móviles y en la placa, DINOv2-S el mejor equilibrio en los móviles con una NPU
-reciente, y DINOv2-L el más preciso cuando el tamaño no importa. Ninguno sirve
-tal cual con otra cámara, porque leen la masa del tamaño aparente del plato:
-fuera de Nutrition5k pierden la escala y el orden de los platos. Reencuadrar
-la foto corrige la escala sin entrenar, pero no el orden. Se recuperan con fotos etiquetadas de esa cámara, y para usarlas
-sin reunirlas basta un adaptador LoRA: uno por centro cuando hay cientos de
-fotos, y federado entre usuarios cuando cada uno tiene pocas.
+\paragraph{Para qué.} MobileNetV2 es el modelo que funciona bien en los cuatro
+móviles y en la placa, DINOv2-S ofrece el mejor equilibrio en los móviles con
+una NPU reciente y DINOv2-L es el más preciso cuando el tamaño no importa.
+Ninguno sirve directamente con otra cámara, porque estiman la masa a partir del
+tamaño aparente del plato y fuera de Nutrition5k pierden la escala y el orden
+de los platos. Reencuadrar la foto corrige la escala sin entrenar, pero no el
+orden. Ambos se recuperan con fotos etiquetadas de esa cámara, y para usarlas
+sin reunirlas basta un adaptador LoRA, uno por centro cuando hay cientos de
+fotos y federado entre usuarios cuando cada uno tiene pocas.
 
 \section{Predicciones contrastables}
 
-De los resultados salen cuatro predicciones que se pueden comprobar con otros
-modelos y datos, y que dirían si lo observado es propio de este trabajo.
+De los resultados se derivan las siguientes predicciones, que se pueden
+comprobar con otros modelos y datos y que permitirían saber si lo observado es
+propio de este trabajo.
 
 \begin{enumerate}
   \item Un modelo cuya activación peor tratada tenga menos de unos 6 niveles
@@ -69,11 +90,11 @@ modelos y datos, y que dirían si lo observado es propio de este trabajo.
   \item En otro conjunto de platos, la mayor parte de la variabilidad del error
   seguirá siendo del plato, y los peores platos serán comunes a modelos de
   tamaños distintos.
-  \item Un modelo entrenado con una sola cámara leerá la masa del tamaño
-  aparente del plato: con otra cámara, reencuadrar la foto corregirá el sesgo
-  de masa, pero no el orden de los platos.
+  \item Un modelo entrenado con una sola cámara estimará la masa a partir del
+  tamaño aparente del plato, de modo que con otra cámara reencuadrar la foto
+  corregirá el sesgo de masa, pero no el orden de los platos.
   \item Con pocas decenas de fotos por cliente, un adaptador federado mejorará
-  a uno propio; con cientos, no.
+  a uno propio, y con cientos no lo hará.
 \end{enumerate}
 
 \section{Limitaciones}
@@ -88,8 +109,8 @@ modelos y datos, y que dirían si lo observado es propio de este trabajo.
   consumo de energía.
   \item Las medidas en dispositivo son de la semilla~0 de cada modelo.
   \item Los modelos estiman la masa por el tamaño aparente del plato, así que
-  dependen de la distancia de la cámara: un 25\,\% más cerca supone 1,5 veces
-  la masa predicha.
+  dependen de la distancia de la cámara. Un plato que se ve un 25\,\% mayor
+  supone 1,5 veces la masa predicha.
   \item Las evaluaciones con OmniFood8K y NutritionVerse-Real comparten
   raciones con su entrenamiento, así que no miden comida nueva. Lo mismo vale
   para los resultados del aprendizaje federado, cuyos clientes son además
@@ -115,10 +136,10 @@ modelos y datos, y que dirían si lo observado es propio de este trabajo.
 
 \section{Consideración final}
 
-El trabajo empezó como una comparación de modelos y termina con una idea más
-sencilla: en esta tarea, elegir el modelo importa menos de lo que parecía. El
-preentrenamiento da casi toda la precisión, el dispositivo decide qué modelos
-se pueden usar, y lo que separa una estimación buena de una mala es lo que la
-foto deja ver y si la cámara se parece a las del entrenamiento.
+El trabajo se planteó como una comparación de modelos, y su resultado principal
+es que en esta tarea la elección del modelo importa menos de lo esperado. El
+preentrenamiento aporta casi toda la precisión, el dispositivo determina qué
+modelos se pueden usar, y la calidad de la estimación depende sobre todo de lo
+que la foto deja ver y de que la cámara se parezca a las del entrenamiento.
 
 \pendiente{revisar las conclusiones y el trabajo futuro con la dirección.}
