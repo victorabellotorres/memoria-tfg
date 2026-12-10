@@ -22,12 +22,13 @@ capítulo~\ref{chap:sostenibilidad}.
   explícita». La primera iteración usó los fotogramas de los vídeos laterales y
   después se pasó a la foto cenital (sección~\ref{sec:vista-recorte}). Todos
   los experimentos anteriores se repitieron con la nueva vista.
-  \item[Modelos.] El GEP preveía tres modelos: una CNN definida e implementada
-  en el proyecto, una MobileNet y un transformador visual (tareas DT06 a DT11).
-  Se compararon doce \emph{backbones} preentrenados de cuatro familias con una
-  receta común, y después dos referencias grandes. Las CNN de la comparación
-  son las MobileNet convolucionales y ConvNeXt-T; no se diseñó una red propia.
-  \pendiente{confirmar con el director que la CNN de DT06 queda cubierta así.}
+  \item[Modelos.] El GEP preveía tres modelos: una CNN, una MobileNet y un
+  transformador visual (tareas DT06 a DT11). Los tres tipos se mantienen, pero
+  con varios modelos de cada uno: doce \emph{backbones} preentrenados con una
+  receta común (tabla~\ref{tab:backbones}) y después dos referencias grandes.
+  Hay cinco MobileNet, cuatro transformadores (DeiT-Tiny, DeiT-Small, DINOv2-S
+  y Swin-T) y, como CNN e híbridos, ConvNeXt-T y los dos FastViT. Todos parten
+  de pesos preentrenados; no se diseñó ninguna red desde cero.
   \item[Dispositivo \emph{edge} (02/11/2026).] El GEP dejaba el dispositivo por
   concretar: un teléfono o una placa. La latencia se midió en cuatro móviles
   Snapdragon con Qualcomm AI Hub, sin comprar ninguno, y el demostrador se hizo
