@@ -32,4 +32,9 @@ validación y prueba. Las tablas de esta memoria se calculan a partir de esas
 predicciones, sin volver a entrenar. Los datos que se suben al volumen de RunPod
 van en un archivo \texttt{.tar} con su SHA-256 anotado.
 
-\pendiente{versiones exactas de Python, PyTorch, timm y del cliente de AI Hub.}
+Según la configuración que guarda cada ejecución, los entrenamientos se hicieron
+con PyTorch 2.8.0 (CUDA 12.8) y timm 1.0.30, o 1.0.31 en las últimas. En el
+portátil se usan Python 3.14.4, ONNX Runtime 1.31.1 y la versión 0.58.0 del
+cliente de Qualcomm AI Hub, y en la placa, Python 3.13.5 y ONNX Runtime 1.32.0.
+\pendiente{versión de Python de los \emph{pods}, que las ejecuciones no
+guardan.}
