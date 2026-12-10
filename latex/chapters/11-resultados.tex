@@ -1,14 +1,19 @@
 \chapter{Resultados y discusión}
 \label{chap:resultados}
 
-Este capítulo responde a las tres preguntas de la sección~\ref{sec:contribuciones}
-con el conjunto de prueba: cuánto fallan y cuánto cuestan los modelos
-(secciones~\ref{sec:comparacion} a~\ref{sec:error-coste}), de dónde sale el
-error que queda (sección~\ref{sec:analisis-errores}) y hasta dónde llegan fuera
-de sus datos (sección~\ref{sec:res-unificado}). Todos los resultados son del
-conjunto de prueba cenital (507 platos) y la media de las semillas 0, 1 y 2,
-salvo que se diga otra cosa. Los modelos se eligieron en validación y la prueba
-solo se informa.
+Con una sola fotografía cenital, DINOv2-L estima las cinco propiedades con un
+PMAE medio del 17,02\,\% en prueba, frente al 73,27\,\% de la línea base.
+MobileNetV2 obtiene un 22,37\,\% y, cuantizado, ocupa 3,5\,MB y responde en
+0,25\,ms en un Galaxy S25. Con otra cámara, los mismos modelos fallan más que
+una constante (entre el 61 y el 86\,\%).
+
+El capítulo sigue las tres preguntas de la
+sección~\ref{sec:contribuciones}: cuánto fallan y cuánto cuestan los modelos
+(secciones~\ref{sec:comparacion} a~\ref{sec:error-coste}), de dónde procede el
+error (sección~\ref{sec:analisis-errores}) y qué ocurre fuera de sus datos
+(sección~\ref{sec:res-unificado}). Salvo indicación contraria, las cifras son
+del conjunto de prueba cenital (507 platos) y la media de las semillas 0, 1 y
+2. Los modelos se eligieron en validación y la prueba solo se informa.
 
 \section{Comparación de los modelos}
 \label{sec:comparacion}
@@ -38,20 +43,20 @@ solo se informa.
   \label{tab:resumen-resultados}
 \end{table}
 
-Todos los modelos quedan muy por debajo de la línea base
-(tabla~\ref{tab:resumen-resultados}): mirar la imagen reduce el error a menos
-de un tercio. Entre los modelos del tamaño de un móvil hay dos grupos, los
-mismos que en validación. DINOv2-S y Swin-T quedan en torno al 19--20\,\%, y
-las dos MobileNet, el híbrido y DeiT-Tiny entre el 20,9 y el 22,4\,\%. La
-familia importa menos que el modelo concreto: DeiT-Tiny y DINOv2-S son los dos
-transformadores planos y están en grupos distintos; se diferencian en el tamaño
-y en el preentrenamiento. Añadir atención a MobileNetV4 mejora 0,46 puntos en
-validación y 0,35 en prueba, menos que el umbral. DINOv2-L, unas 14 veces mayor
-que DINOv2-S, baja otros 2,1 puntos.
+En prueba, todos los modelos quedan por debajo de un tercio del error de la
+línea base (tabla~\ref{tab:resumen-resultados}). Entre los modelos del tamaño
+de un móvil hay dos grupos, los mismos que en validación: DINOv2-S y Swin-T, en
+torno al 19--20\,\%, y las dos MobileNet, el híbrido y DeiT-Tiny, entre el 20,9
+y el 22,4\,\%. La familia influye menos que el modelo concreto. DeiT-Tiny y
+DINOv2-S son los dos transformadores planos, se diferencian en el tamaño y en
+el preentrenamiento, y quedan en grupos distintos. Añadir atención a
+MobileNetV4 mejora 0,46 puntos en validación y 0,35 en prueba, menos que el
+umbral. DINOv2-L, unas 14 veces mayor que DINOv2-S, reduce el error otros 2,1
+puntos.
 
-La validación sale entre 2,3 y 3,3 puntos peor que la prueba en todos los
-modelos. La sección~\ref{sec:analisis-errores} comprueba si se debe a los
-re-escaneos que la prueba oficial comparte con el entrenamiento.
+En todos los modelos la validación sale entre 2,3 y 3,3 puntos peor que la
+prueba, una diferencia que se analiza en la
+sección~\ref{sec:analisis-errores}.
 
 \begin{table}[htbp]
   \centering
@@ -71,13 +76,13 @@ re-escaneos que la prueba oficial comparte con el entrenamiento.
   \label{tab:pmae-objetivo}
 \end{table}
 
-El resto del capítulo analiza los tres modelos elegidos. El orden de dificultad
-de los objetivos es el mismo en los tres (tabla~\ref{tab:pmae-objetivo}): la
-masa es lo que mejor se estima (11--15\,\%), después las calorías
-(14--18\,\%), y los tres macronutrientes quedan entre el 19 y el 27\,\%. Es
-coherente con lo que una foto deja ver: el tamaño de la ración se ve, pero la
-grasa o la proteína dependen de ingredientes que pueden estar mezclados u
-ocultos.
+En los tres modelos elegidos, en los que se centra el resto del capítulo, el
+orden de dificultad de los objetivos es el mismo
+(tabla~\ref{tab:pmae-objetivo}): la masa es el que mejor se estima
+(11--15\,\%), después las calorías (14--18\,\%), y los tres macronutrientes
+quedan entre el 19 y el 27\,\%. Este orden es coherente con lo que muestra una
+fotografía, donde el tamaño de la ración se ve, mientras que la grasa o la
+proteína dependen de ingredientes que pueden estar mezclados u ocultos.
 
 \section{Error por plato y diferencias entre modelos}
 \label{sec:error-plato}
@@ -121,14 +126,13 @@ ocultos.
   \label{tab:mediana}
 \end{table}
 
-La tabla~\ref{tab:mae-ic} da el error absoluto medio por plato en las unidades
-de cada objetivo, con su intervalo de confianza del 95\,\%
-(sección~\ref{sec:intervalos}). El error de un plato típico es menor que esa
-media, porque la mayoría de los platos falla poco y unos pocos fallan mucho
-(tabla~\ref{tab:mediana}): con DINOv2-L, la mitad de los platos falla en menos
-de 19,4\,kcal y el 71,9\,\% se equivoca en menos del 20\,\% de sus calorías,
-pero el percentil 95 del error es de 133,8\,kcal, frente a un MAE de
-36,6\,kcal.
+Con DINOv2-L, la mitad de los platos se estima con menos de 19,4\,kcal de
+error, y el 71,9\,\% con menos del 20\,\% de sus calorías
+(tabla~\ref{tab:mediana}). El error absoluto medio (tabla~\ref{tab:mae-ic},
+con los intervalos de la sección~\ref{sec:intervalos}) es mayor que el de un
+plato típico, porque la mayoría de los platos falla poco y unos pocos fallan
+mucho. Así, el percentil 95 del error de calorías de DINOv2-L es de
+133,8\,kcal, frente a un MAE de 36,6\,kcal.
 
 \begin{table}[htbp]
   \centering
@@ -152,12 +156,13 @@ pero el percentil 95 del error es de 133,8\,kcal, frente a un MAE de
 \end{table}
 
 Los intervalos de la tabla~\ref{tab:mae-ic} se solapan, pero los modelos se
-evalúan sobre los mismos platos, así que lo que cuenta es la diferencia plato a
-plato (tabla~\ref{tab:pares}). En 14 de las 15 comparaciones el intervalo queda
-entero por encima de 0; la excepción es la grasa entre MobileNetV2 y DINOv2-S.
-DINOv2-L supera a DINOv2-S por poco: 1,9\,g de masa y 3,7\,kcal, un 8--9\,\%
-del error de DINOv2-S. La diferencia más clara es entre MobileNetV2 y DINOv2-L:
-7,6\,g y 9,8\,kcal, un 26 y un 21\,\% del error de MobileNetV2.
+evalúan sobre los mismos platos, por lo que la comparación adecuada es la
+diferencia plato a plato (tabla~\ref{tab:pares}). En 14 de las 15
+comparaciones el intervalo queda entero por encima de 0, y la excepción es la
+grasa entre MobileNetV2 y DINOv2-S. La ventaja de DINOv2-L sobre DINOv2-S es
+pequeña, de 1,9\,g de masa y 3,7\,kcal (un 8--9\,\% del error de DINOv2-S), y
+la mayor diferencia se da entre MobileNetV2 y DINOv2-L, con 7,6\,g y 9,8\,kcal
+(un 26 y un 21\,\% del error de MobileNetV2).
 
 \section{Error frente a coste}
 \label{sec:error-coste}
@@ -190,46 +195,45 @@ del error de DINOv2-S. La diferencia más clara es entre MobileNetV2 y DINOv2-L:
   \includegraphics[width=\textwidth]{pareto-dispositivos.pdf}
   \caption[La frontera depende del dispositivo]{PMAE medio en prueba (tres
   semillas) frente a la latencia de la variante más rápida que conserva la
-  precisión, en tres dispositivos. La línea une los modelos de la frontera: los
+  precisión, en tres dispositivos. La línea une los modelos de la frontera, los
   que ningún otro mejora a la vez en error y en latencia. En color, los tres
-  modelos elegidos. En el Galaxy A73 faltan los dos modelos sin ninguna variante
-  precisa medida. Elaboración propia.}
+  modelos elegidos. En el Galaxy A73 faltan los dos modelos sin ninguna
+  variante precisa medida. Elaboración propia.}
   \label{fig:pareto}
 \end{figure}
 
-La tabla~\ref{tab:error-coste} junta el error en prueba con el coste del
-capítulo~\ref{chap:despliegue}, y la figura~\ref{fig:pareto} dibuja la frontera
-entre error y latencia en un móvil de gama alta, en uno de gama media y en la
-placa. La respuesta a la pregunta de investigación tiene tres partes.
+Respecto a la pregunta de investigación, el error baja despacio y el coste sube
+deprisa (tabla~\ref{tab:error-coste}, con el coste medido en el
+capítulo~\ref{chap:despliegue}). Pasar de MobileNetV2 a DINOv2-S reduce el
+error 3,2 puntos a cambio de unas 8 veces más latencia y 7 veces más tamaño, y
+pasar de DINOv2-S a DINOv2-L, otros 2,1 puntos a cambio de otras 8 veces más
+latencia y 50 veces más tamaño.
 
-\begin{itemize}
-  \item \textbf{El error baja despacio y el coste sube deprisa.} Pasar de
-  MobileNetV2 a DINOv2-S baja el error 3,2 puntos a cambio de unas 8 veces más
-  latencia y 7 veces más tamaño. Pasar de DINOv2-S a DINOv2-L baja otros 2,1
-  puntos a cambio de otras 8 veces más latencia y 50 veces más tamaño.
-  \item \textbf{No todos los modelos están en la frontera.} DeiT-Tiny queda
-  fuera en los tres dispositivos: siempre hay una MobileNetV4 más rápida y al
-  menos igual de precisa. Swin-T queda fuera en el S25, donde DINOv2-S es más
-  rápido, y entra en el A73, donde DINOv2-S no tiene ninguna variante precisa.
-  \item \textbf{La frontera depende del dispositivo.} En el S25 los siete
-  modelos responden en menos de 20\,ms, así que la latencia no descarta ninguno
-  y el límite es el tamaño: 1,2\,GB para DINOv2-L. En el A73 solo los tres
-  modelos que aguantan int8 usan la NPU, y entre MobileNetV4-Conv-M y el
-  siguiente modelo de la frontera hay casi 60 veces más latencia. En la placa
-  todas las latencias son más de cien veces las del S25: 68\,ms para
-  MobileNetV2, 0,8\,s para DINOv2-S y 9,4\,s para DINOv2-L.
-\end{itemize}
+La figura~\ref{fig:pareto} representa la frontera entre error y latencia en un
+móvil de gama alta, en uno de gama media y en la placa, y no todos los modelos
+están en ella. DeiT-Tiny queda fuera en los tres dispositivos, porque siempre
+hay una MobileNetV4 más rápida y al menos igual de precisa. Swin-T queda fuera
+en el S25, donde DINOv2-S es más rápido, y entra en el A73, donde DINOv2-S no
+tiene ninguna variante precisa.
 
-Por eso se eligieron tres modelos y no uno. MobileNetV2 es el único de los tres
-que corre cuantizado en la NPU de los cuatro móviles, DINOv2-S da el mejor
-error entre los modelos de pocos milisegundos, y DINOv2-L marca hasta dónde se
-llega con la misma receta cuando el coste no es el límite.
+La frontera cambia además con el dispositivo. En el S25 los siete modelos
+responden en menos de 20\,ms, así que la latencia no descarta ninguno y la
+restricción es el tamaño, de 1,2\,GB en DINOv2-L. En el A73 solo usan la NPU
+los tres modelos que aguantan int8, y entre MobileNetV4-Conv-M y el siguiente
+modelo de la frontera hay casi 60 veces más latencia. En la placa todas las
+latencias son más de cien veces las del S25: 68\,ms para MobileNetV2, 0,8\,s
+para DINOv2-S y 9,4\,s para DINOv2-L.
+
+Por este motivo se eligieron tres modelos. MobileNetV2 es el único de los tres
+que se ejecuta cuantizado en la NPU de los cuatro móviles, DINOv2-S obtiene el
+mejor error entre los modelos de pocos milisegundos y DINOv2-L indica hasta
+dónde llega la misma receta sin la restricción del coste.
 
 \section{Análisis de errores}
 \label{sec:analisis-errores}
 
-Queda un error del 17 al 22\,\%. Esta sección busca de dónde sale, con cinco
-preguntas.
+Los modelos elegidos dejan un error de entre el 17 y el 22\,\%, que depende del
+plato mucho más que del modelo.
 
 \begin{figure}[htbp]
   \centering
@@ -243,33 +247,31 @@ preguntas.
   \label{fig:anatomia}
 \end{figure}
 
-\paragraph{¿El error es del modelo o del plato?} Del plato. Si se descompone la
-variabilidad del error entre los 507 platos, los siete modelos y las tres
-semillas (figura~\ref{fig:anatomia}a), qué plato es explica entre el 80 y el
-85\,\% y qué modelo lo predice, menos del 1\,\%. Los modelos no son iguales
-(sección~\ref{sec:error-plato}), pero la diferencia entre ellos es pequeña
-frente a la diferencia entre platos, y fallan en los mismos: el error por plato
-de dos modelos cualesquiera tiene una correlación de rangos de entre 0,69 y
-0,91 en calorías, y 18 de los 51 platos de la peor décima lo son para los siete
-modelos a la vez. Un modelo mayor mejora un poco en casi todos los platos, pero
-no cambia cuáles son los difíciles.
+\paragraph{Plato y modelo.} Si se descompone la variabilidad del error entre
+los 507 platos, los siete modelos y las tres semillas
+(figura~\ref{fig:anatomia}a), el plato explica entre el 80 y el 85\,\% y el
+modelo menos del 1\,\%. Los modelos no son equivalentes
+(sección~\ref{sec:error-plato}), pero fallan en los mismos platos, ya que el
+error por plato de dos modelos cualesquiera tiene una correlación de rangos de
+entre 0,69 y 0,91 en calorías, y 18 de los 51 platos de la peor décima lo son
+para los siete modelos a la vez. Un modelo mayor mejora un poco en casi todos
+los platos, pero no cambia cuáles son los difíciles.
 
-\paragraph{¿Hay un sesgo sistemático?} Sí, hacia la media
-(figura~\ref{fig:anatomia}b). En el quintil de platos más ligeros, de 41\,g de
-media, los modelos predicen entre un 22 y un 33\,\% de masa de más; en el de
-los más pesados, de 437\,g, entre un 4 y un 8\,\% de menos. En calorías pasa lo
-mismo: entre un 9 y un 28\,\% de más en los platos pequeños y entre un 10 y un
-13\,\% de menos en los grandes. Para quien registra su dieta, esto significa
-que el modelo tiende a quedarse corto justo en las comidas abundantes.
+\paragraph{Sesgo hacia la media.} Los modelos tienen un sesgo sistemático hacia
+la media (figura~\ref{fig:anatomia}b). En el quintil de platos más ligeros, de
+41\,g de media, predicen entre un 22 y un 33\,\% de masa de más, y en el de los
+más pesados, de 437\,g, entre un 4 y un 8\,\% de menos. En calorías ocurre lo
+mismo, con entre un 9 y un 28\,\% de más en los platos pequeños y entre un 10 y
+un 13\,\% de menos en los grandes. Para quien registra su dieta, el modelo
+tiende a quedarse corto en las comidas abundantes.
 
-\paragraph{¿Falla el cuánto o el qué?} Las dos cosas, y más el qué. Las
-calorías son la masa por las calorías por gramo, así que su error se puede
-separar en un error de ración y otro de composición
-(figura~\ref{fig:anatomia}c). El error de masa explica el 38\,\% de la
-variabilidad del error de calorías con DINOv2-L y el 33\,\% con los otros dos
-modelos; el resto es composición, es decir, qué hay en el plato y cuántas
-calorías tiene por gramo. Coincide con la cota del
-anexo~\ref{app:complementarios}: conocer los ingredientes ayuda en los
+\paragraph{Ración y composición.} Las calorías son la masa por las calorías por
+gramo, por lo que su error se puede separar en un error de ración y otro de
+composición (figura~\ref{fig:anatomia}c). El error de masa explica el 38\,\%
+de la variabilidad del error de calorías con DINOv2-L y el 33\,\% con los
+otros dos modelos, y el resto es composición. Los modelos fallan por tanto más
+en el contenido que en la cantidad, lo que coincide con la cota del
+anexo~\ref{app:complementarios}, donde conocer los ingredientes ayuda en los
 macronutrientes y no en la masa.
 
 \begin{figure}[htbp]
@@ -284,23 +286,24 @@ macronutrientes y no en la masa.
   \label{fig:dificiles}
 \end{figure}
 
-\paragraph{¿Qué tienen los platos que fallan todos?} La
-figura~\ref{fig:dificiles} muestra los seis peores. En los seis el modelo se
-queda corto, entre un 25 y un 43\,\%, y en los seis el ingrediente que más pesa
-es carne o pizza. En cinco de ellos queda en buena parte tapado por hojas o,
-como en el segundo, no se distingue en la foto. Son el caso que el GEP
-anticipaba, el de los ingredientes poco visibles: la imagen no contiene la
-información, y por eso ningún modelo de los comparados lo resuelve.
+\paragraph{Platos que fallan todos los modelos.} En los seis peores
+(figura~\ref{fig:dificiles}) el modelo se queda corto, entre un 25 y un
+43\,\%, y el ingrediente que más pesa es carne o pizza, que en cinco de ellos
+queda en buena parte tapado por hojas o, como en el segundo, no se distingue en
+la foto. Es el caso de los ingredientes poco visibles que anticipaba el GEP.
+Como la imagen no contiene esa información, ninguno de los modelos comparados
+lo resuelve.
 
-\paragraph{¿Explican los re-escaneos que la prueba salga mejor que la
-validación?} No. Se marcaron como platos con gemelo los que tienen en el
-entrenamiento otro plato con los mismos ingredientes y una masa dentro del
-$\pm$10\,\%. Tener gemelo ayuda mucho: con DINOv2-L el PMAE medio es del
-13,3\,\% con gemelo y del 17,8\,\% sin él. Pero la prueba no tiene más gemelos
-que la validación (el 30 frente al 28\,\% de los platos), y la diferencia entre
-las dos se mantiene sin gemelos (17,8 frente a 20,1\,\%). La hipótesis de la
-sección~\ref{sec:comparacion} no se sostiene, y la causa queda sin identificar;
-la validación, con 278 platos, es además un conjunto pequeño.
+\paragraph{Re-escaneos.} Los re-escaneos que la prueba oficial comparte con el
+entrenamiento no explican que la prueba salga mejor que la validación
+(sección~\ref{sec:comparacion}). Se marcaron como platos con gemelo los que
+tienen en el entrenamiento otro plato con los mismos ingredientes y una masa
+dentro del $\pm$10\,\%. Tener gemelo ayuda mucho, ya que con DINOv2-L el PMAE
+medio es del 13,3\,\% con gemelo y del 17,8\,\% sin él. Sin embargo, la prueba
+no tiene más gemelos que la validación (el 30 frente al 28\,\% de los platos),
+y la diferencia entre las dos se mantiene sin gemelos (17,8 frente a
+20,1\,\%). La causa queda sin identificar, aunque la validación, con 278
+platos, es un conjunto pequeño.
 
 \section{Comparación con la literatura}
 
@@ -328,15 +331,15 @@ la validación, con 278 platos, es además un conjunto pequeño.
   \label{tab:literatura}
 \end{table}
 
-La tabla~\ref{tab:literatura} sitúa los resultados junto a los publicados. No es
-una clasificación: cada trabajo usa una partición distinta, y el protocolo solo
-ya cambia mucho las cifras (RDINet obtiene un 22,7\,\% con DPF-Nutrition frente
-al 17,8\,\% publicado \citep{kuangRDINetDeepLearning2026}).
-El único resultado publicado con las mismas imágenes y la misma partición es el
-RGB-D de Google, y DINOv2-S, sin profundidad, ya queda por debajo. Con solo la
-imagen, DINOv2-L está en el rango de DPF-Nutrition y de Zhao et al. Los métodos
-con profundidad e ingredientes quedan por debajo, pero necesitan al predecir
-información que una foto normal no da. Ni DPF-Nutrition, ni RDINet, ni IGSMNet
+Entre los resultados publicados (tabla~\ref{tab:literatura}), el único con las
+mismas imágenes y la misma partición es el RGB-D de Google, y DINOv2-S queda
+por debajo sin usar la profundidad. Con solo la imagen, DINOv2-L está en el
+rango de DPF-Nutrition y de Zhao et al. Los métodos con profundidad e
+ingredientes obtienen menos error, pero necesitan al predecir información que
+una foto normal no da. La tabla no es una clasificación, porque cada trabajo
+usa una partición distinta y el protocolo por sí solo cambia mucho las cifras
+(RDINet obtiene un 22,7\,\% con DPF-Nutrition frente al 17,8\,\% publicado
+\citep{kuangRDINetDeepLearning2026}). Ni DPF-Nutrition, ni RDINet, ni IGSMNet
 informan de la latencia en un dispositivo.
 
 \section{Fuera de Nutrition5k}
@@ -344,8 +347,11 @@ informan de la latencia en un dispositivo.
 
 Para saber si los modelos sirven con otras cámaras y otras cocinas se
 evaluaron, sin reentrenar, en dos conjuntos públicos con las mismas cinco
-etiquetas: OmniFood8K \pendiente{cita: OmniFood8K} y NutritionVerse-Real
-\pendiente{cita: NutritionVerse-Real}.
+etiquetas, OmniFood8K \pendiente{cita: OmniFood8K} y NutritionVerse-Real
+\pendiente{cita: NutritionVerse-Real}. En los dos fallan más que una constante,
+entre el 61 y el 68\,\% en OmniFood8K y entre el 78 y el 86\,\% en
+NutritionVerse-Real (media de tres semillas), frente al 55 y al 73\,\% de
+predecir siempre la media de Nutrition5k.
 
 \begin{figure}[htbp]
   \centering
@@ -361,49 +367,45 @@ etiquetas: OmniFood8K \pendiente{cita: OmniFood8K} y NutritionVerse-Real
   \label{fig:conjuntos}
 \end{figure}
 
-\paragraph{En qué se diferencian.} En la comida y en la foto
-(figura~\ref{fig:conjuntos}). La ración mediana pesa lo mismo en OmniFood8K que
-en Nutrition5k (178 y 177\,g) y el doble en NutritionVerse-Real (350\,g). La
-comida es más densa fuera de Nutrition5k: 1,1\,kcal por gramo frente a 1,8 y
-2,0, y en OmniFood8K, de cocina china, el 61\,\% de las calorías vienen de la
-grasa, frente al 39\,\% en los otros dos. La foto también cambia: en
-Nutrition5k el plato llena el encuadre, en OmniFood8K ocupa el centro de una
-mesa blanca, y en NutritionVerse-Real es una foto de móvil inclinada sobre un
+\paragraph{Diferencias entre los conjuntos.} La comida y la foto cambian entre
+conjuntos (figura~\ref{fig:conjuntos}). La ración mediana pesa lo mismo en
+OmniFood8K que en Nutrition5k (178 y 177\,g) y el doble en NutritionVerse-Real
+(350\,g). La comida es más densa fuera de Nutrition5k, con
+1,8 y 2,0\,kcal por gramo frente a 1,1, y en OmniFood8K, de cocina china, el
+61\,\% de las calorías vienen de la grasa, frente al 39\,\% en los otros dos.
+En Nutrition5k el plato llena el encuadre, en OmniFood8K ocupa el centro de una
+mesa blanca y en NutritionVerse-Real es una foto de móvil inclinada sobre un
 fondo oscuro.
 
-\paragraph{Cuánto fallan.} Más que una constante: entre el 61 y el 68\,\% en
-OmniFood8K y entre el 78 y el 86\,\% en NutritionVerse-Real (media de tres
-semillas), frente al 55 y al 73\,\% de predecir siempre la media de
-Nutrition5k. DINOv2-S predice el 42\,\% de la masa real en OmniFood8K, aunque
-allí las raciones pesan lo mismo que en su entrenamiento, y el 22\,\% en
-NutritionVerse-Real.
+\paragraph{Tamaño aparente del plato.} DINOv2-S predice el 42\,\% de la masa
+real en OmniFood8K, aunque allí las raciones pesan lo mismo que en su
+entrenamiento, y el 22\,\% en NutritionVerse-Real. La explicación publicada es
+que la escala en gramos está ligada a la cámara y no se traslada
+\pendiente{cita: Lian 2026}. La figura~\ref{fig:conjuntos}c muestra que el
+modelo estima la masa por el tamaño aparente del plato. En el propio
+Nutrition5k, recortar el centro de la foto para que el plato se vea un 25\,\%
+mayor le hace predecir 1,5 veces la masa, y el error pasa del 18 al 44\,\%. A
+la inversa, ampliar las fotos externas hasta que el plato ocupa el encuadre
+como en Nutrition5k corrige el sesgo sin entrenar nada. Con un único aumento
+por conjunto ($\times$1,5 en OmniFood8K y $\times$2,5 en
+NutritionVerse-Real), la masa predicha pasa del 42 al 102\,\% de la real y del
+22 al 82\,\%, y el error baja del 66,5 al 50,9\,\% y del 83,0 al 56,0\,\%.
 
-\paragraph{Por qué.} La explicación publicada es que la escala en gramos está
-ligada a la cámara y no se traslada \pendiente{cita: Lian 2026}. La
-figura~\ref{fig:conjuntos}c la concreta: el modelo estima la masa por el tamaño
-aparente del plato. En el propio Nutrition5k, recortar el centro de la foto
-para que el plato se vea un 25\,\% mayor le hace predecir 1,5 veces la masa, y
-el error pasa del 18 al 44\,\%. Y al revés: ampliar las fotos externas hasta
-que el plato ocupa el encuadre como en Nutrition5k corrige el sesgo sin
-entrenar nada. Con un único aumento por conjunto ($\times$1,5 en OmniFood8K y
-$\times$2,5 en NutritionVerse-Real), la masa predicha pasa del 42 al 102\,\% de
-la real y del 22 al 82\,\%, y el error baja del 66,5 al 50,9\,\% y del 83,0 al
-56,0\,\%.
+\paragraph{Límite del reencuadre.} El reencuadre corrige la escala, pero no el
+orden de los platos. En Nutrition5k el modelo ordena los platos por masa casi a
+la perfección (correlación de rangos de 0,97), mientras que en los otros dos
+conjuntos la correlación es de 0,65 y de 0,43, y reencuadrar no la cambia (0,67
+y 0,42). El error que queda, en torno al 50--56\,\%, está lejos del
+12--23\,\% que se alcanza adaptando el modelo con fotos de cada cámara
+(capítulo~\ref{chap:federado}). Corregir la escala en la salida, con un factor
+por objetivo, es todavía peor (70\,\% en NutritionVerse-Real).
 
-\paragraph{Por qué no basta.} El reencuadre arregla la escala, pero no el
-orden. En Nutrition5k el modelo ordena los platos por masa casi a la perfección
-(correlación de rangos de 0,97); en los otros dos conjuntos la correlación es
-de 0,65 y de 0,43, y reencuadrar la deja igual (0,67 y 0,42). El error que
-queda, en torno al 50--56\,\%, está lejos del 12--23\,\% que se alcanza
-adaptando el modelo con fotos de cada cámara (capítulo~\ref{chap:federado}).
-Corregir la escala en la salida, con un factor por objetivo, es todavía peor:
-70\,\% en NutritionVerse-Real.
-
-No es un defecto propio de estos modelos. CalorieK \pendiente{cita: CalorieK},
-un modelo publicado por otros autores y entrenado con Nutrition5k, queda al
-nivel de la constante en los dos conjuntos, y el único modelo evaluado que la
-mejora en NutritionVerse-Real sin haber visto fotos de ese tipo es un modelo de
-visión y lenguaje grande, por poco (anexo~\ref{app:complementarios}).
+El problema no es exclusivo de estos modelos. CalorieK
+\pendiente{cita: CalorieK}, un modelo de otros autores entrenado con
+Nutrition5k, queda al nivel de la constante en los dos conjuntos, y el único
+modelo evaluado que la mejora en NutritionVerse-Real sin haber visto fotos de
+ese tipo es un modelo de visión y lenguaje grande, por poco
+(anexo~\ref{app:complementarios}).
 
 \begin{table}[htbp]
   \centering
@@ -424,41 +426,43 @@ visión y lenguaje grande, por poco (anexo~\ref{app:complementarios}).
   \label{tab:unificado}
 \end{table}
 
-Con fotos de esos conjuntos en el entrenamiento, con la misma receta, el modelo
+Con fotos de esos conjuntos en el entrenamiento y la misma receta, el modelo
 aprende cada cámara sin perder la primera (tabla~\ref{tab:unificado}). En la
-validación de Nutrition5k ningún cambio mejora por encima del umbral, así que
-los modelos elegidos siguen siendo los entrenados solo con Nutrition5k. Las
+validación de Nutrition5k ningún cambio mejora por encima del umbral, por lo
+que los modelos elegidos siguen siendo los entrenados solo con Nutrition5k. Las
 cifras de los otros dos conjuntos son optimistas, porque sus particiones
-comparten raciones pesadas entre entrenamiento y evaluación: miden platos
+comparten raciones pesadas entre entrenamiento y evaluación, y miden platos
 nuevos con raciones ya vistas, no comida nueva.
 
-La consecuencia práctica es que desplegar uno de estos modelos con otra cámara
-exige adaptarlo con fotos pesadas de esa cámara. Cómo hacerlo cuando esas fotos
-no se pueden juntar en un mismo sitio es el tema del
-capítulo~\ref{chap:federado}.
+En la práctica, desplegar uno de estos modelos con otra cámara exige adaptarlo
+con fotos pesadas de esa cámara, y el capítulo~\ref{chap:federado} estudia cómo
+hacerlo cuando no se pueden reunir en un mismo sitio.
 
 \section{Otras extensiones}
 \label{sec:extensiones}
 
-Con los objetivos principales cubiertos se hicieron otras pruebas. Solo una
-mejoró a un modelo elegido, la destilación. Las demás se resumen en la
-tabla~\ref{tab:extensiones} y se detallan en el anexo~\ref{app:complementarios}.
+Con los objetivos principales cubiertos se hicieron otras pruebas, de las que
+solo la destilación mejoró a un modelo elegido. Las demás se resumen en la
+tabla~\ref{tab:extensiones} y se detallan en el
+anexo~\ref{app:complementarios}.
 
 \paragraph{Destilación de DINOv2-L en DINOv2-S.}\label{sec:destilacion}
 
-En la destilación de representaciones, DINOv2-L (semilla~0, congelado) procesa
-el mismo lote que el alumno. Una capa lineal lleva el vector del alumno al
-tamaño del del profesor, y la pérdida suma al error absoluto la distancia coseno
-entre los dos vectores, con peso 1, fijado antes de ver ningún resultado. La
-capa extra se quita al exportar, así que el modelo que se ejecuta en el
-dispositivo es el mismo y cuesta lo mismo.
+La destilación baja la validación de DINOv2-S de 22,24 a 21,09 y la prueba de
+19,15 a 18,33 (tres semillas), con mejora en los cinco objetivos. En la
+destilación de representaciones, DINOv2-L (semilla~0, congelado) procesa el
+mismo lote que el alumno. Una capa lineal lleva el vector del alumno al tamaño
+del vector del profesor, y la pérdida suma al error absoluto la distancia
+coseno entre los dos vectores, con peso 1, fijado antes de ver ningún
+resultado. La capa extra se quita al exportar, por lo que el modelo que se
+ejecuta en el dispositivo es el mismo y cuesta lo mismo.
 
-En DINOv2-S, con tres semillas, la validación baja de 22,24 a 21,09 y la prueba
-de 19,15 a 18,33, con mejora en los cinco objetivos. En MobileNetV2 no cambia
-nada (0,06 puntos). Una explicación posible, que no se ha comprobado, es que
-DINOv2-S comparte familia y preentrenamiento con el profesor y MobileNetV2 no.
-El DINOv2-S destilado también está en el demostrador; las medidas en móviles del capítulo~\ref{chap:despliegue} son del modelo sin
-destilar. \pendiente{medir w8a16 de DINOv2-S destilado en AI Hub.}
+En MobileNetV2 no cambia nada (0,06 puntos). Una explicación posible, que no se
+ha comprobado, es que DINOv2-S comparte familia y preentrenamiento con el
+profesor y MobileNetV2 no. El DINOv2-S destilado también está en el
+demostrador, pero las medidas en móviles del capítulo~\ref{chap:despliegue} son
+del modelo sin destilar.
+\pendiente{medir w8a16 de DINOv2-S destilado en AI Hub.}
 
 \begin{table}[htbp]
   \centering
@@ -502,18 +506,17 @@ destilar. \pendiente{medir w8a16 de DINOv2-S destilado en AI Hub.}
 \section{Síntesis: lo que se esperaba y lo que se midió}
 \label{sec:sintesis-resultados}
 
-La tabla~\ref{tab:hipotesis} contrasta las hipótesis con las que se llegó a los
-experimentos, tomadas del GEP y del estado del arte o planteadas durante el
-trabajo, con lo medido. Los
-resultados que las desmienten o las matizan son tan informativos como los que
-las confirman.
+La tabla~\ref{tab:hipotesis} contrasta con lo medido las hipótesis de partida,
+tomadas del GEP y del estado del arte o planteadas durante el trabajo. De las
+ocho, dos se confirman, una se matiza, otra se amplía y cuatro no quedan
+respaldadas.
 
 \begin{table}[htbp]
   \centering
   \small
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.9cm}
                                >{\raggedright\arraybackslash}X
-                               >{\raggedright\arraybackslash}p{1.9cm}@{}}
+                               >{\raggedright\arraybackslash}p{2.1cm}@{}}
     \toprule
     Hipótesis & Lo medido & Veredicto \\
     \midrule
@@ -526,7 +529,8 @@ las confirman.
     No respaldada. \\
     \addlinespace
     Los transformadores se cuantizan peor que las CNN. & Depende del rango de
-    las activaciones, no de la familia: DeiT-Tiny aguanta int8. & Matizada. \\
+    las activaciones y no de la familia, ya que DeiT-Tiny aguanta int8. &
+    Matizada. \\
     \addlinespace
     La profundidad y los ingredientes mejoran la estimación. & Como mucho 0,40
     puntos con información perfecta, con estos modelos. & No respaldada. \\
@@ -536,8 +540,8 @@ las confirman.
     modelos. & No respaldada. \\
     \addlinespace
     Fuera de Nutrition5k falla la escala en gramos. & La escala depende del
-    tamaño aparente del plato: reencuadrar la corrige (83 a 56\,\%), pero el
-    orden sigue perdido ($\rho$ de 0,97 a 0,42). & Ampliada. \\
+    tamaño aparente del plato. Reencuadrar la corrige (83 a 56\,\%), pero no
+    recupera el orden ($\rho$ de 0,97 a 0,42). & Ampliada. \\
     \addlinespace
     La prueba sale mejor que la validación por los re-escaneos. & Misma
     proporción de gemelos en las dos, y la diferencia se mantiene sin ellos. &
