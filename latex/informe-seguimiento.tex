@@ -1,0 +1,991 @@
+% Informe del hito de seguimiento del TFG (FIB). Comparte figuras y bibliografía con la memoria.
+% Compilar con: scripts/build-pdf.sh informe-seguimiento  ->  pdf/informe-seguimiento.pdf
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+% Mismo ancho de texto que la memoria, para que las figuras se impriman a su tamaño.
+\usepackage[margin=2.8cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{pgfgantt}
+\usetikzlibrary{patterns,babel,positioning,arrows.meta}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage[numbers,compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\renewcommand{\bibfont}{\raggedright\footnotesize}
+\setlength{\bibsep}{2pt}
+\usepackage{microtype}
+% Cada figura o tabla se coloca antes de que empiece la sección siguiente.
+\usepackage[section]{placeins}
+\makeatletter
+% Entre \sinbarrera y \conbarrera, una tabla puede quedar tras el inicio de la sección siguiente.
+\newcommand{\sinbarrera}{\let\barreraguardada\@fb@secFB \let\@fb@secFB\relax}
+\newcommand{\conbarrera}{\let\@fb@secFB\barreraguardada}
+\makeatother
+
+\setstretch{1.06}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45\baselineskip}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{1pt}
+\titlespacing*{\subsection}{0pt}{5pt}{0pt}
+\setlist{topsep=0.1\baselineskip,itemsep=0.05\baselineskip,parsep=0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\graphicspath{{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Lo que solo puede completar el autor. Se ve en rojo a propósito.
+\newcommand{\pendiente}[1]{\textcolor{red}{[Pendiente: #1]}}
+
+\definecolor{plan}{HTML}{D4D4D4}
+\definecolor{real}{HTML}{2F5D8C}
+\definecolor{ampl}{HTML}{D9822B}
+\definecolor{hoy}{HTML}{B3261E}
+
+\hypersetup{
+  pdftitle={Informe de seguimiento del TFG},
+  pdfauthor={Víctor Abelló Torres}
+}
+
+\begin{document}
+
+\begin{center}
+  {\large Informe de seguimiento del Trabajo de Fin de Grado\par}
+  \vspace{0.4em}
+  {\Large\bfseries Estimación nutricional de alimentos mediante visión
+  artificial: benchmarking de modelos de aprendizaje profundo y evaluación de su
+  eficiencia en dispositivos Edge\par}
+  \vspace{0.6em}
+  Víctor Abelló Torres\par
+  Director: Sergi Ramírez Mitjans \quad Codirector: Dante Conti\par
+  Grado en Ingeniería Informática (Computación), FIB, UPC \quad Diciembre de 2026
+\end{center}
+
+\section{Estado del proyecto}
+
+El trabajo compara modelos de visión por computador que estiman la masa, las
+calorías, las grasas, los carbohidratos y las proteínas de un plato a partir de
+una foto cenital, y mide su coste en dispositivos con recursos limitados. Las
+tareas técnicas del GEP están terminadas, y también la ampliación final, la
+adaptación de los modelos a fotos de otras cámaras mediante LoRA y aprendizaje
+federado, de la que falta analizar algunos resultados y escribirla en la
+memoria. Lo hecho hasta ahora es lo siguiente:
+
+\begin{itemize}
+  \item Flujo de datos reproducible sobre Nutrition5k, con 21 platos de
+  etiquetas erróneas excluidos, una validación que separa los platos físicos y
+  una línea base (hito M1).
+  \item Comparación de doce modelos preentrenados (cinco MobileNet, cuatro
+  transformadores y tres CNN o híbridos) y dos modelos grandes de referencia,
+  con una receta y un protocolo comunes, tres semillas e intervalos de
+  confianza (hito M2).
+  \item Exportación a ONNX, cuantización y medida del error y la latencia en
+  cuatro móviles Snapdragon reales mediante Qualcomm AI Hub
+  (\url{https://aihub.qualcomm.com}) y su cliente de Python,
+  \texttt{qai-hub}, y en una placa Arduino UNO Q.
+  \item Análisis de los errores y prueba con OmniFood8K y NutritionVerse-Real.
+  \item Otras ampliaciones para mejorar los modelos elegidos, como la
+  destilación, cabezas auxiliares de ingredientes y de profundidad o promediar
+  varias predicciones (sección~\ref{sec:otras-ampliaciones}).
+  \item Un demostrador web que se ejecuta en la placa y estima los nutrientes
+  de una foto.
+  \item Adaptación de los modelos a otras cámaras con LoRA y aprendizaje
+  federado, con centros y usuarios simulados a partir de los conjuntos
+  públicos (sección~\ref{sec:federado}).
+\end{itemize}
+
+Está en curso la memoria, con un borrador avanzado. Quedan la síntesis, el
+cierre de la sostenibilidad y de algunos apartados, la entrega y la defensa. La tabla~\ref{tab:resultados} resume los resultados finales de los mejores modelos obtenidos.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}Y r r r@{}}
+    \toprule
+    Modelo & PMAE medio & Galaxy S25 & Arduino UNO Q \\
+    \midrule
+    Línea base (predice siempre la media) & 73,27\,\% & --- & --- \\
+    MobileNetV2, el ligero & 22,37\,\% & 0,25\,ms & 68\,ms \\
+    DINOv2-S,  equilibrio & 19,15\,\% & 2,03\,ms & 779\,ms \\
+    DINOv2-L, el más preciso & 17,02\,\% & 17,1\,ms & 9,4\,s \\
+    \midrule
+    Los mismos tres modelos con fotos de otra cámara & 78--86\,\% & & \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Resultados principales. PMAE medio: error absoluto medio dividido
+  por la media real, promediado en las cinco salidas, en la prueba de
+  Nutrition5k (tres semillas) y, en la última fila, en NutritionVerse-Real.
+  Latencia por foto en la NPU del móvil y en la CPU de la placa. Elaboración
+  propia.}
+  \label{tab:resultados}
+\end{table}
+
+\section{Cambios respecto al GEP}
+
+Los objetivos y el alcance del GEP se mantienen y la mayoría de las tareas se
+han cumplido antes de lo previsto. Los cambios afectan al dispositivo
+\emph{edge}, a las herramientas y al presupuesto.
+
+\subsection{Planificación}
+
+La figura~\ref{fig:gantt} compara la planificación del GEP con la real. El hito
+M1 (23/10/2026) se cumplió a tiempo, y el M2, previsto para el 11/12/2026, el
+01/11/2026. Los entrenamientos se lanzaron en GPU alquiladas por horas, donde,
+por ejemplo, las 36 ejecuciones del ajuste fino ocuparon unas 5 horas, y la
+validación \emph{edge} se adelantó a mediados de noviembre. El margen se ha
+dedicado a ampliaciones que no cambian los objetivos: dos conjuntos de datos
+externos, el demostrador, que el GEP preveía como opcional, y el aprendizaje
+federado. El fin técnico (M3, 08/01/2027), la entrega (M4, 12--18/01/2027) y
+la defensa (M5, 19--25/01/2027) no cambian.
+
+\begin{figure}[ht]
+  \centering
+  \small
+  \ganttset{
+    real/.style={bar height=0.36, bar top shift=0.32,
+                 bar/.append style={fill=real, draw=none}},
+    falta/.style={bar height=0.36, bar top shift=0.32,
+                  bar/.append style={pattern=north east lines,
+                                     pattern color=real, draw=real}},
+    ampl/.style={bar height=0.36, bar top shift=0.32,
+                 bar/.append style={fill=ampl, draw=none}},
+    amplfalta/.style={bar height=0.36, bar top shift=0.32,
+                      bar/.append style={pattern=north east lines,
+                                         pattern color=ampl, draw=ampl}},
+    hito/.style={inline, milestone inline label node/.append style={
+                 anchor=north, font=\tiny, yshift=-1pt, xshift=-6.5pt}},
+  }
+  \begin{ganttchart}[
+      vgrid={*{20}{black!10, very thin}},
+      x unit=0.47cm,
+      y unit chart=0.44cm,
+      y unit title=0.4cm,
+      title height=0.9,
+      title/.style={fill=black!5, draw=white},
+      title label font=\scriptsize,
+      bar label font=\scriptsize,
+      group label font=\scriptsize\bfseries,
+      milestone label font=\scriptsize,
+      bar height=0.7,
+      bar top shift=0.15,
+      bar/.append style={fill=plan, draw=none},
+      group/.append style={draw=none, fill=none},
+      group label node/.append style={align=right, text width=5.6cm},
+      bar label node/.append style={align=right, text width=5.6cm},
+      milestone label node/.append style={align=right, text width=5.6cm},
+      milestone height=0.5,
+      milestone top shift=0.25,
+      milestone/.append style={fill=plan, draw=black!45},
+      vrule/.style={thick, hoy},
+      vrule label font=\scriptsize\bfseries\color{hoy},
+    ]{1}{20}
+    \gantttitle{sep.}{3}\gantttitle{oct.}{4}\gantttitle{nov.}{4}%
+    \gantttitle{dic.}{5}\gantttitle{ene.}{4}\\
+    \gantttitlelist{1,...,20}{1}\\
+    \ganttgroup{Tareas del GEP}{1}{1}\\
+    \ganttbar{Estudio previo (EP01--EP03)}{1}{6}\ganttbar[real]{}{1}{6}\\
+    \ganttbar{Datos y línea base (DT01--DT05)}{1}{6}\ganttbar[real]{}{1}{6}\\
+    \ganttbar{Modelos de tres familias (DT06--DT11)}{6}{13}\ganttbar[real]{}{5}{8}\\
+    \ganttbar{Despliegue \emph{edge} (EP04, DT12--DT13)}{13}{16}\ganttbar[real]{}{9}{10}\\
+    \ganttbar{Evaluación y errores (AR01--AR02)}{7}{16}\ganttbar[real]{}{7}{11}\\
+    \ganttbar{Síntesis y sostenibilidad (AR03--AR04)}{15}{17}\ganttbar[falta]{}{13}{16}\\
+    \ganttbar{Memoria y seguimiento (GEP04--GEP05)}{1}{17}\ganttbar[real]{}{1}{13}%
+      \ganttbar[falta]{}{14}{17}\\
+    \ganttbar{Defensa (GEP06)}{18}{20}\ganttbar[falta]{}{18}{20}\\
+    \ganttmilestone{Hitos}{6}\ganttmilestone[hito]{M2}{13}%
+      \ganttmilestone[hito]{M3}{17}\ganttmilestone[hito]{M4}{18}%
+      \ganttmilestone[hito]{M5}{19}%
+      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M1}{6}%
+      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M2}{7}\\
+    \ganttgroup{Ampliaciones}{1}{1}\\
+    \ganttbar[ampl]{Conjuntos de datos externos}{11}{12}\\
+    \ganttbar[ampl]{Demostrador en la placa}{11}{13}\\
+    \ganttbar[ampl]{LoRA y aprendizaje federado}{12}{13}\ganttbar[amplfalta]{}{14}{14}
+    \ganttvrule[vrule offset=0.5]{hoy}{13}
+  \end{ganttchart}
+  \caption{Planificación del GEP (barras grises) frente a la real (barras
+  finas): en azul lo hecho, rayado lo que falta y en naranja las ampliaciones
+  que el GEP no preveía. Los rombos grises son las fechas de los hitos en el GEP
+  y los azules, las fechas en que se cumplieron M1 y M2. Semanas desde el
+  14/09/2026. Elaboración propia.}
+  \label{fig:gantt}
+\end{figure}
+
+\subsection{Dispositivo \emph{edge}}
+
+El GEP dejaba abierto si el dispositivo sería un móvil o una placa y reservaba
+350\,€ para comprarlo. La primera opción, un iPhone~15, no estuvo disponible, y
+la latencia y el error se han medido en cuatro móviles reales con Qualcomm AI
+Hub, un servicio sin coste que compila los modelos y los ejecuta en
+dispositivos de su nube: un Galaxy S25 y un S23 de gama alta, un dispositivo de
+referencia con Snapdragon 7 Gen 4 y un Galaxy A73 de gama media de 2022. Es más
+variedad de la que daría un único móvil comprado. Como dispositivo propio se usa
+una placa Arduino UNO Q (cuatro núcleos Cortex-A53 y 4\,GB de memoria), que
+ejecuta el demostrador y, sin acelerador, es el caso más limitado.
+
+\subsection{Herramientas}
+
+El desarrollo sigue en Python con PyTorch, timm, pandas y Matplotlib, como
+preveía el GEP. La tabla~\ref{tab:stack} recoge lo que ha cambiado.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm} P{4.6cm} Y@{}}
+    \toprule
+    En el GEP & Usado & Motivo \\
+    \midrule
+    Google Colab Pro & RunPod, GPU alquiladas por horas & Era el plan
+    alternativo del GEP; se paga solo lo que se usa. \\
+    TensorBoard & Weights \& Biases & Reúne las curvas de todos los
+    \emph{pods}. Solo recibe métricas, sin imágenes. \\
+    LiteRT con \texttt{litert-torch} & ONNX, que Qualcomm AI Hub compila a
+    LiteRT o al \emph{runtime} de Qualcomm & El ONNX se comprueba en el
+    portátil con onnxruntime (0,01 puntos de diferencia como mucho). \\
+    Streamlit & Página web propia servida por la placa & Se usa desde
+    cualquier móvil conectado a la WiFi de la placa. \\
+    --- & LoRA y FedAvg programados sobre PyTorch & Control de qué se entrena
+    y de cómo se promedia. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Cambios en las herramientas respecto al GEP. Elaboración propia.}
+  \label{tab:stack}
+\end{table}
+
+\subsection{Presupuesto}
+
+El presupuesto del GEP era de 13\,008,52\,€, con 1\,797,53\,€ de costes
+genéricos (tabla~\ref{tab:presupuesto}). El cómputo ha costado unos 36\,\$ en
+los experimentos finales, del orden de lo previsto aunque en otro proveedor, y
+falta sumar las pruebas de octubre con los fotogramas laterales. El cambio mayor
+es el dispositivo, porque los 350\,€ previstos no se han gastado al medir los
+móviles en la nube. Los costes genéricos bajan a unos 1\,440\,€ más el coste de
+la placa.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}Y r r@{}}
+    \toprule
+    Concepto & GEP & Real a diciembre \\
+    \midrule
+    Cómputo en la nube (Colab Pro / RunPod) & 40,00\,€ & $\approx$32,50\,€ ($\approx$36\,\$) \\
+    Imprevisto de cómputo (migrar a RunPod) & 29,97\,€ & incluido arriba \\
+    Dispositivo \emph{edge} & 350,00\,€ & 0\,€ en móviles; placa \pendiente{coste} \\
+    Modelos de visión y lenguaje & --- & 0\,€ (suscripción ya existente) \\
+    Portátil y espacio de trabajo & 1\,407,53\,€ & sin cambios \\
+    Personal (540\,h) & 9\,455,56\,€ & \pendiente{horas reales} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Partidas del presupuesto que cambian respecto al GEP, con
+  1\,\$\,$\approx$\,0,90\,€ como en el GEP. Elaboración propia.}
+  \label{tab:presupuesto}
+\end{table}
+
+\subsection{Metodología}
+
+Se mantiene el método iterativo e incremental del GEP. El primer ciclo dejó un
+flujo mínimo completo (datos, línea base, predicciones y métricas) y los
+siguientes añadieron modelos o cambios según los resultados del anterior,
+probados primero en el portátil con un subconjunto de los datos y lanzados
+después en GPU. Sin cambiar el método, se ha reforzado el rigor. Las decisiones
+se toman solo en validación, con el umbral de 0,73 puntos de la
+sección~\ref{sec:otras-ampliaciones}, y la prueba solo se informa. Los intervalos de
+confianza remuestrean platos físicos enteros, porque los 507 platos de prueba
+salen de 206 platos físicos. Cada ejecución guarda su configuración, sus pesos y
+sus predicciones, de modo que cualquier tabla se puede recalcular sin entrenar,
+y las decisiones se anotan con su fecha, su motivo y las medidas que las
+justifican.
+
+\section{Contexto}
+
+Registrar la dieta a mano es costoso y propenso a omisiones y a errores en las
+raciones \citep{whittonSystematicReviewExamining2022}, y las aplicaciones que
+estiman la comida a partir de una foto \citep{HowUseMeal2026,Healthify,CalAIFood}
+no publican con qué precisión lo hacen ni cuánto cuesta ejecutarlas. En la
+investigación ocurre algo parecido. Los trabajos sobre Nutrition5k proponen
+arquitecturas nuevas
+\citep{hanDPFNutritionFoodNutrition2023,kuangRDINetDeepLearning2026} o
+comparan modelos
+\citep{bianco2DPredictionNutritional2025,yanuartantiDeepLearningModel2025a},
+pero ninguno de los revisados mide el error y la latencia en un dispositivo
+real, y suelen dar un único resultado por método, sin repetir el entrenamiento
+con otras semillas. Este trabajo aporta esa comparación, con doce modelos bajo
+un mismo protocolo, tres semillas, un umbral que separa una mejora del ruido y
+el error y la latencia de siete de ellos medidos en cuatro móviles y una placa.
+Aporta también explicaciones medidas de por qué la cuantización estropea unos
+modelos y otros no, de por qué el error depende más del plato que del modelo y
+de por qué los modelos fallan con otra cámara. Como referencia, el único
+resultado publicado con las mismas fotos cenitales y la misma partición es el
+del modelo RGB-D de los autores de Nutrition5k, con un 20,1\,\% de PMAE medio
+\citep{thamesNutrition5kAutomaticNutritional2021}, que DINOv2-S mejora sin usar
+la profundidad. Los trabajos que usan solo la foto, con otras particiones,
+publican un 17,06 y un 17,8\,\%
+\citep{zhaoVisualNutritionAnalysis2024,hanDPFNutritionFoodNutrition2023}, en el
+rango de DINOv2-L.
+
+La aportación más propia es la adaptación a otras cámaras. Ya se ha publicado
+que estos modelos pierden la escala en gramos al cambiar de conjunto de datos y
+que el error baja al entrenar con fotos del conjunto nuevo, pero eso exige
+reunir las fotos en un servidor. Para evitarlo se ha tomado de la literatura de
+aprendizaje federado la idea de federar adaptadores LoRA, pensados en origen
+para modelos de lenguaje, y se ha llevado a la estimación nutricional, donde
+las fotos etiquetadas están repartidas entre quienes pesan lo que comen. En la
+búsqueda bibliográfica no se ha encontrado ningún trabajo que adapte así un
+estimador de nutrientes. Los más cercanos federan un sistema de segmentación y
+cálculo de volumen (iLog 2.1 y 2.2) o usan LoRA con modelos de visión y
+lenguaje entrenados en un servidor (CaLoRAify). \pendiente{citas, faltan en
+Zotero: Lian 2026; Hu et al. 2021, LoRA; McMahan et al. 2017, FedAvg; Sun et
+al. 2024, LoRA federado; iLog 2.1 y 2.2 y CaLoRAify, vistos solo en resúmenes.}
+El trabajo no se limita a trasladar la técnica. Mide cuándo hace falta federar
+y cuándo basta un adaptador por cliente, aplica LoRA a una red convolucional,
+MobileNetV2, y mide cuánto costaría entrenar en la placa
+(sección~\ref{sec:federado}). Las otras ampliaciones, que son la profundidad,
+la información de los ingredientes y la destilación, buscan más precisión sin
+encarecer el modelo en el dispositivo
+(sección~\ref{sec:otras-ampliaciones}).
+
+\section{Datos y su preparación}
+\label{sec:datos}
+
+Se usan tres conjuntos públicos de platos reales, con los ingredientes pesados
+y las mismas cinco etiquetas por plato (tabla~\ref{tab:conjuntos}). Nutrition5k
+es el principal, y con él se entrenan y se comparan todos los modelos. Los
+otros dos se añadieron para comprobar si los modelos sirven con otras cámaras y
+otra comida, y después para adaptarlos.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{1.9cm} Y Y Y@{}}
+    \toprule
+     & Nutrition5k & OmniFood8K & NutritionVerse-Real \\
+    \midrule
+    Fotos & 3.265 platos con foto cenital & 8.036 escenas & 889 fotos de 225
+    platos \\
+    Cámara & Fija, cenital, a unos 36\,cm de la mesa & Seis fijas a 50\,cm; se
+    usan las dos cenitales & Móvil en la mano, inclinado, sobre fondo negro \\
+    Comida & Un comedor; ración mediana de 177\,g & Cocina china; 178\,g, con
+    el doble de grasa & Raciones mayores, 350\,g \\
+    Energía & kcal & kJ, convertida a kcal & kcal \\
+    Partición & Oficial (2.758 y 507 platos) & Oficial (5.668 y 2.368) & Propia,
+    por plato (624 y 265 fotos) \\
+    Uso & Entrenar y comparar los modelos & Prueba externa y datos extra &
+    Prueba externa y clientes del federado \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Los tres conjuntos de datos. Las particiones son de entrenamiento y
+  de prueba (en NutritionVerse-Real, de validación). Elaboración propia a
+  partir de los archivos de cada conjunto.}
+  \label{tab:conjuntos}
+\end{table}
+
+Nutrition5k es el conjunto que más análisis y preparación ha necesitado.
+
+\begin{itemize}
+  \item Ofrece vídeos de cuatro cámaras laterales y una foto cenital. Se empezó
+  con fotogramas de los vídeos, y se pasó a la foto cenital, que
+  da una imagen por plato con el plato entero.
+  \item El recorte central por defecto cortaba el plato, que no está centrado
+  en la foto. Con una máscara de profundidad se midió en 60 platos qué parte
+  del plato queda dentro de cada recorte, y se eligió un cuadrado fijo de 448
+  píxeles que conserva el 95,6\,\%, frente al 84,0\,\% del recorte por defecto.
+  \item Se excluyeron 21 platos con etiquetas imposibles. En 20 la suma de los
+  ingredientes se aparta más de un 10\,\% de la masa del plato, se superan las
+  9\,kcal/g de la grasa pura o un ingrediente pesa más de 1,5\,kg, y en otro la
+  foto muestra un teléfono. En el resto, las calorías coinciden con las calculadas a partir de
+  la grasa, los carbohidratos y las proteínas (9, 4 y 4\,kcal/g) con un margen
+  del 10\,\% en el 81\,\% de los platos.
+  \item Un mismo plato se escanea, se le añade un ingrediente y se vuelve a
+  escanear, y cada escaneo cuenta como un plato distinto. Los 5.006 escaneos
+  del conjunto se agruparon en 2.207 platos físicos, y la validación aparta
+  grupos enteros para que el modelo nunca se evalúe con un plato que ya ha
+  visto. Solo 3.260 escaneos tienen foto cenital y salen de 1.244 platos
+  físicos. Quedan 2.475 escaneos de entrenamiento (942 platos físicos), 278 de
+  validación (104) y los 507 de prueba (206).
+\end{itemize}
+
+Los otros dos conjuntos se llevaron al mismo formato. OmniFood8K da la energía
+en kJ, por lo que se convirtió a kcal dividiendo por 4,184. Sus dos cámaras
+cenitales se identificaron mirando las fotos, con un recorte que deja la
+comida dentro en el 99,7\,\% de las escenas. Su prueba oficial repite raciones
+pesadas del entrenamiento, por lo que su error es optimista. Las fotos de
+NutritionVerse-Real, verticales u horizontales, se completaron con negro hasta
+formar un cuadrado, porque recortarlas cortaba el plato.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{tres-conjuntos.pdf}
+  \caption{(a) Media de 300 fotos de cada conjunto, tal como entran al modelo,
+  y tres ejemplos. (b) Masa real de los platos. (c) Masa predicha por DINOv2-S,
+  entrenado solo con Nutrition5k, dividida por la real al ampliar el centro de
+  la foto; el círculo marca el aumento elegido para cada conjunto. Fotos de
+  Nutrition5k, OmniFood8K y NutritionVerse-Real. Elaboración propia.}
+  \label{fig:conjuntos}
+\end{figure}
+
+La exploración de los tres conjuntos explica por qué un modelo entrenado con
+Nutrition5k falla con los otros dos (figura~\ref{fig:conjuntos}). Cambia la
+comida, que fuera de Nutrition5k tiene más calorías por gramo (1,8 y 2,0
+frente a 1,1), pero cambia más la foto. La misma parte del encuadre equivale a
+unos 7\,g de comida en Nutrition5k, 14\,g en OmniFood8K y 45\,g en
+NutritionVerse-Real.
+
+\section{Resultados principales}
+
+Con el mismo protocolo, el error baja del 73,27\,\% de la línea base al
+17--22\,\% de los modelos elegidos, y el modelo adecuado depende del
+dispositivo (figura~\ref{fig:pareto}). En un móvil de gama alta la NPU ejecuta
+incluso DINOv2-L en 17,1\,ms, mientras que en la placa, que solo tiene CPU,
+MobileNetV2 tarda 68\,ms y DINOv2-L 9,4\,s.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.84\textwidth]{pareto-dispositivos.pdf}
+  \caption{Error en la prueba de Nutrition5k (media de tres semillas) frente a
+  la latencia por foto en un móvil de gama alta, uno de gama media y la placa
+  Arduino UNO Q. La línea une los modelos que ningún otro mejora a la vez en
+  error y en latencia, y en color están los tres elegidos. Elaboración propia.}
+  \label{fig:pareto}
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{error-por-conjunto.pdf}
+  \caption{PMAE medio de los tres modelos, entrenados solo con Nutrition5k, en
+  la prueba de Nutrition5k y de OmniFood8K y en la validación de
+  NutritionVerse-Real (media de tres semillas; la raya vertical va de la peor a
+  la mejor). La línea discontinua es el error de predecir siempre la media de
+  Nutrition5k. Elaboración propia.}
+  \label{fig:otras-camaras}
+\end{figure}
+
+Del resto de resultados destacan los siguientes:
+
+\begin{itemize}
+  \item La cuantización a 8 bits que aplica por defecto Qualcomm AI Hub empeora
+  todos los modelos entre 10 y 69 puntos. Cambiando la calibración o usando
+  activaciones de 16 bits, los siete modelos desplegados conservan la
+  precisión, y la pérdida se explica por el rango de las activaciones de cada
+  modelo y no por su familia.
+  \item El error depende más del plato que del modelo. Entre el 80 y el
+  85\,\% de la variación del error se explica por cuál es el plato, y los siete
+  modelos medidos fallan en los mismos. En esos platos parte de la comida no se
+  ve, como la carne tapada por hojas o el aceite. El aceite de oliva, por
+  ejemplo, está en casi la mitad de los platos y pesa muy poco, el 1,1\,\% de
+  la masa total, pero aporta el 7,8\,\% de las calorías, de modo que la foto
+  apenas muestra algo que suma muchas calorías. En los platos con aceite, el
+  error de grasa de DINOv2-L es del 24,2\,\%, frente al 17,6\,\% en los que no
+  lo llevan. Un modelo mayor no arregla estos platos, porque la información
+  no está en la imagen.
+  \item El resultado más crítico es que, con fotos de otra cámara, los tres
+  modelos fallan más que predecir siempre la media de Nutrition5k
+  (figura~\ref{fig:otras-camaras}). En OmniFood8K dan un 61--68\,\% frente al
+  55\,\% de la media, y en NutritionVerse-Real, un 78--86\,\% frente al
+  73\,\%. Además, el orden de los modelos cambia, y en OmniFood8K el que menos
+  falla es MobileNetV2. Fallan porque estiman la masa a partir del tamaño
+  aparente del plato, y si el plato se ve más grande, predicen más masa
+  (figura~\ref{fig:conjuntos}c). Este resultado motiva la ampliación con
+  aprendizaje federado (sección~\ref{sec:federado}).
+\end{itemize}
+
+La figura~\ref{fig:nutrientes} desglosa el error de DINOv2-S en Nutrition5k
+por nutriente. Lo que mejor estima es la masa (12,1\,\%) y las calorías
+(15,8\,\%), y lo que peor, la grasa (24,7\,\%), seguida de los carbohidratos y
+la proteína (22,0 y 21,2\,\%), en línea con lo visto con el aceite. Los
+intervalos de estos tres nutrientes son unas dos veces más anchos que los de la
+masa y las calorías. Por plato, el error medio es de 24\,g de masa y 40\,kcal.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{error-por-nutriente.pdf}
+  \caption{PMAE de DINOv2-S en cada nutriente en la prueba de Nutrition5k
+  (media de tres semillas), con su intervalo de confianza del 95\,\%
+  (\emph{bootstrap} por plato físico, 10.000 remuestreos). A la derecha, el
+  error medio por plato frente al valor medio real. La línea discontinua es el
+  PMAE medio. Elaboración propia.}
+  \label{fig:nutrientes}
+\end{figure}
+
+\FloatBarrier
+\subsection{Otras ampliaciones probadas}
+\label{sec:otras-ampliaciones}
+
+Con los objetivos principales cubiertos se probó si dar más información al
+modelo durante el entrenamiento mejora su estimación sin encarecerlo en el
+dispositivo (tabla~\ref{tab:otras}). Un cambio solo se adopta si mejora la
+validación en más de 0,73 puntos. Este umbral de 0,73 sale de entrenar el mismo modelo con otra semilla, lo cual
+cambia su error con una desviación típica de 0,45 puntos, y el umbral es el
+doble de la desviación típica de la diferencia entre dos medias de tres
+semillas ($2 \times 0{,}45\sqrt{2/3} \approx 0{,}73$). Una mejora menor no se
+distingue de volver a entrenar con otra semilla.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.6cm} Y P{2.6cm}@{}}
+    \toprule
+    Prueba & Cambio en validación & Decisión \\
+    \midrule
+    Destilación de DINOv2-L & DINOv2-S +1,16 (tres semillas); MobileNetV2
+    +0,06 & Se adopta en DINOv2-S. \\
+    Cabeza de clasificación de ingredientes & Entre $-0{,}37$ y $+0{,}28$ & No
+    se adopta. \\
+    Cabeza de profundidad & Entre $-1{,}68$ y $+0{,}05$ & No se adopta. \\
+    Corregir con el volumen del sensor o los ingredientes reales & Como mucho
+    +0,40 con información perfecta & No se entrena con esa entrada. \\
+    Entrenar también con OmniFood8K & Entre $-1{,}19$ y $-0{,}43$ & No se
+    adopta. \\
+    Promediar 8 simetrías de la foto & Entre +0,21 y +0,34, con 8
+    inferencias por foto & No se adopta. \\
+    Promediar las tres semillas & MobileNetV2 +0,54 y DINOv2-S +0,39, con el
+    triple de latencia & Opción si sobra latencia. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Otras ampliaciones probadas con MobileNetV2, DINOv2-S y DINOv2-L.
+  Cambio del PMAE medio en la validación de Nutrition5k frente a la receta
+  común, en puntos (positivo es mejor), con la semilla~0 salvo donde se indica.
+  Solo se adopta lo que mejora más de 0,73 puntos. Elaboración propia.}
+  \label{tab:otras}
+\end{table}
+
+El experimento principal fueron dos cabezas auxiliares, capas pequeñas que se
+colocan sobre las mismas características del \emph{backbone} que usa la
+regresión. La de clasificación predice cuáles de los 128 ingredientes más
+frecuentes hay en el plato, y la de profundidad predice en cada zona de la
+imagen la altura sobre la mesa, medida con el sensor de Nutrition5k. Cada
+cabeza se entrena a la vez que la regresión, sumando su error al de las cinco
+salidas con el mismo peso, y se quita al exportar, así que el modelo del
+dispositivo tiene la misma arquitectura y el mismo coste. La hipótesis era
+que, para acertar los ingredientes o la altura, el \emph{backbone} tendría que
+aprender a reconocer qué hay en el plato y cuánto volumen ocupa. Esos pesos se
+comparten con la regresión, de modo que lo aprendido seguiría ahí después de
+quitar la cabeza y ayudaría a estimar las calorías y la masa.
+
+Ninguna de las dos supera el umbral. Los ingredientes cambian el error entre
+$-0{,}37$ y $+0{,}28$ puntos, y la profundidad no ayuda o empeora hasta 1,68
+puntos. Se concluye que, en estos modelos, la profundidad y los ingredientes
+aportan poco, y lo confirma una cota superior, que mide cuánto mejorarían si
+recibieran esa información sin errores (figura~\ref{fig:corrector}). Detrás de
+cada modelo ya entrenado se coloca un corrector lineal que recibe el volumen
+medido por el sensor o la lista real de ingredientes y multiplica cada
+predicción por un factor. El corrector se ajusta con los 278 platos de
+validación, con validación cruzada por platos físicos. No se usan los de
+entrenamiento porque el modelo los ha memorizado (su pérdida allí es de 6 a 8
+veces menor que en validación), y el corrector aprendería que no hay nada que
+corregir. Los de prueba se reservan para la medida final. La mejora no pasa de
+0,40 puntos, porque los modelos ya estiman la masa mejor que el volumen (PMAE
+de masa del 10,6--15,3\,\% frente al 32,4\,\% que da el volumen solo).
+
+Solo se adopta la destilación (figura~\ref{fig:destilacion}), en la que un
+modelo grande, el profesor, enseña a uno pequeño, el alumno. El profesor es
+DINOv2-L, el más preciso pero demasiado lento para la placa, y el alumno,
+DINOv2-S. Durante el entrenamiento los dos ven la misma foto. El profesor, ya
+entrenado y fijo, resume cada foto en un vector de 2.048 valores, el mismo que
+lee su cabeza para estimar los nutrientes. El alumno aprende los nutrientes
+como siempre y, a la vez, a que su propio vector, de 768 valores y pasado por
+una capa lineal que lo lleva a 2.048, se parezca al del profesor, medido con la
+similitud del coseno. Así aprende a describir el plato como el modelo grande.
+Al exportar se quitan el profesor y la capa lineal, de modo que en el
+dispositivo queda un DINOv2-S normal, con el mismo coste. Su error en la prueba
+baja del 19,15 al 18,33\,\% (tres semillas). En MobileNetV2 no ayuda (+0,06),
+posiblemente porque su arquitectura es muy distinta de la del profesor,
+mientras que DINOv2-S y DINOv2-L comparten familia y preentrenamiento.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      font=\small, node distance=4mm and 5mm,
+      caja/.style={draw=black!55, rounded corners=2pt, align=center,
+        inner sep=4pt, minimum height=1.1cm},
+      modelo/.style={caja, draw=real, fill=real!8},
+      extra/.style={caja, draw=ampl, fill=ampl!12},
+      flecha/.style={-{Stealth[length=5pt]}, semithick, black!70}]
+    \node[caja] (foto) {Foto\\del plato};
+    \node[modelo, right=of foto] (modelo) {Modelo ya\\entrenado (fijo)};
+    \node[caja, right=of modelo] (pred) {Predicción de masa, calorías,\\grasa,
+      carbohidratos y proteínas};
+    \node[draw=black!70, circle, minimum size=6mm, inner sep=0pt,
+      right=of pred] (por) {$\times$};
+    \node[caja, right=of por] (final) {Predicción\\corregida};
+    \node[extra, below=6mm of pred] (corr) {Corrector lineal (\emph{ridge}),\\
+      ajustado en validación};
+    \node[extra, left=of corr] (info) {Información perfecta\\(volumen o
+      ingredientes)};
+    \draw[flecha] (foto) -- (modelo);
+    \draw[flecha] (modelo) -- (pred);
+    \draw[flecha] (pred) -- (por);
+    \draw[flecha] (por) -- (final);
+    \draw[flecha] (info) -- (corr);
+    \draw[flecha] (corr.east) -| node[pos=0.75, right, align=left,
+      font=\footnotesize] {un factor\\por cada salida} (por.south);
+  \end{tikzpicture}
+  \caption{Cota superior con información perfecta. Un corrector lineal
+  (regresión \emph{ridge}) recibe el volumen medido por el sensor o los
+  ingredientes presentes, sin sus gramos, y calcula para cada salida un factor
+  que multiplica la predicción. Puede aprender, por ejemplo, a subir la grasa
+  de los platos con aceite. La mejora se mide frente al mismo corrector sin
+  información extra. Elaboración propia.}
+  \label{fig:corrector}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      caja/.style={draw=black!55, rounded corners=2pt, align=center,
+        inner sep=3pt, minimum height=0.95cm},
+      modelo/.style={caja, draw=real, fill=real!8},
+      solo/.style={caja, draw=ampl, fill=ampl!12, dashed},
+      flecha/.style={-{Stealth[length=5pt]}, semithick, black!70}]
+    \node[caja] (foto) at (0,0) {Foto\\del plato};
+    \node[solo] (prof) at (2.8,1.25) {DINOv2-L\\(profesor, fijo)};
+    \node[modelo] (alum) at (2.8,-0.45) {DINOv2-S\\(alumno)};
+    \node[solo] (vt) at (9.9,1.25) {Vector de\\2.048 valores};
+    \node[modelo] (vs) at (5.6,-0.45) {Vector de\\768 valores};
+    \node[solo] (proj) at (7.75,-0.45) {Capa\\lineal};
+    \node[solo] (vsp) at (9.9,-0.45) {Vector de\\2.048 valores};
+    \node[solo] (cos) at (12.6,0.95) {Parecido\\($1-\cos$)};
+    \node[modelo] (cab) at (5.6,-2.1) {Cabeza de\\regresión};
+    \node[modelo] (pred) at (8.4,-2.1) {Cinco\\nutrientes};
+    \node[caja] (l1) at (12.6,-2.1) {Error con las\\etiquetas (L1)};
+    \node[caja] (total) at (12.6,-0.6) {Pérdida\\total (suma)};
+    \node[solo, minimum height=0.5cm, font=\footnotesize] at (1.3,-1.75)
+      {se quita al exportar};
+    \node[modelo, minimum height=0.5cm, font=\footnotesize] at (1.3,-2.4)
+      {queda en el dispositivo};
+    \draw[flecha] (foto.east) -- ++(0.3,0) |- (prof.west);
+    \draw[flecha] (foto.east) -- ++(0.3,0) |- (alum.west);
+    \draw[flecha] (prof) -- (vt);
+    \draw[flecha] (alum) -- (vs);
+    \draw[flecha] (vs) -- (proj);
+    \draw[flecha] (proj) -- (vsp);
+    \draw[flecha] (vt.east) -- (cos.west);
+    \draw[flecha] (vsp.east) -- (cos.west);
+    \draw[flecha] (vs) -- (cab);
+    \draw[flecha] (cab) -- (pred);
+    \draw[flecha] (pred) -- (l1);
+    \draw[flecha] (cos) -- (total);
+    \draw[flecha] (l1) -- (total);
+  \end{tikzpicture}
+  \caption{Destilación de DINOv2-L en DINOv2-S. En cada foto de entrenamiento,
+  el alumno aprende los nutrientes y, a la vez, a que su vector se parezca al
+  del profesor, que ya está entrenado y no cambia. Las dos pérdidas se suman con
+  el mismo peso. Lo discontinuo solo existe durante el entrenamiento y se quita
+  al exportar. Elaboración propia.}
+  \label{fig:destilacion}
+\end{figure}
+
+\section{Ampliación final: aprendizaje federado}
+\label{sec:federado}
+
+Un modelo entrenado con Nutrition5k solo sirve para fotos parecidas a las de su
+entrenamiento. Cuando el entrenamiento incluye fotos etiquetadas de la nueva
+cámara, el error de DINOv2-L con las fotos de móvil de NutritionVerse-Real baja
+del 78,5 al 14,1\,\%. Usar estos modelos con otra cámara exige, por tanto, fotos
+de esa cámara con sus nutrientes medidos, y esas fotos están repartidas. Las
+tienen quienes pesan lo que comen, como un comedor, un grupo de investigación o
+una persona con una báscula, y cada uno tiene pocas. Además, el proyecto
+ejecuta el modelo en el dispositivo para no enviar las fotos, y esa ventaja se
+perdería si para adaptarlo hubiera que subirlas a un servidor.
+
+El aprendizaje federado permite entrenar sin mover las fotos
+(figura~\ref{fig:fed-lora}a). Un servidor envía el modelo a los clientes, cada
+cliente lo entrena con sus fotos, que no salen de su dispositivo, y devuelve
+solo los pesos. El servidor los promedia, dando más peso a quien tiene más
+fotos (FedAvg), y el ciclo se repite durante varias rondas.
+
+Enviar el modelo entero en cada ronda es costoso (24,1\,MB en MobileNetV2 y
+89,4\,MB en DINOv2-S), y por eso se combina con LoRA
+(figura~\ref{fig:fed-lora}b). LoRA deja congelada la matriz de pesos $W$ de una
+capa y le suma el producto de dos matrices pequeñas, $B$ y $A$, que son lo
+único que se entrena, de modo que la capa calcula $Wx + BAx$. El rango $r$ es
+el número de filas de $A$ y de columnas de $B$, es decir, el tamaño del
+adaptador. Con más rango puede aprender cambios más complejos, pero ocupa más
+y hay que enviar más. Como $B$ empieza en cero, al principio el modelo es
+exactamente el de Nutrition5k, y al terminar el producto se suma a $W$, por lo
+que el dispositivo ejecuta la misma arquitectura con el mismo coste. El
+adaptador se añade a las capas lineales de los 6 últimos bloques de DINOv2-S y
+a las 34 convoluciones de 1$\times$1 de MobileNetV2, que contienen el
+95,5\,\% de los pesos de su \emph{backbone}. Cada cliente entrena y envía solo
+el adaptador, de 0,15 a 0,29 millones de parámetros con rango 8, y la cabeza.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      caja/.style={draw=black!55, rounded corners=2pt, align=center,
+        inner sep=3pt},
+      modelo/.style={caja, draw=real, fill=real!8},
+      extra/.style={draw=ampl, fill=ampl!12},
+      baja/.style={-{Stealth[length=4.5pt]}, semithick, black!70},
+      sube/.style={-{Stealth[length=4.5pt]}, semithick, ampl, densely dashed}]
+    % (a) Una ronda de aprendizaje federado
+    \node[font=\small\bfseries, anchor=west] at (-0.75,3.75)
+      {(a) Una ronda de aprendizaje federado};
+    \node[modelo, minimum width=7.35cm] (srv) at (2.95,2.75)
+      {\textbf{Servidor}\\1. envía el adaptador \quad 4. promedia los que recibe};
+    \foreach \x/\i in {0.35/1, 2.95/2, 5.55/3} {
+      \node[caja, minimum width=2.1cm] (c\i) at (\x,0.4)
+        {\textbf{Cliente \i}\\2. entrena con\\sus fotos};
+      \draw[baja] ([xshift=-2.5mm]c\i.north |- srv.south) --
+        ([xshift=-2.5mm]c\i.north);
+      \draw[sube] ([xshift=2.5mm]c\i.north) --
+        ([xshift=2.5mm]c\i.north |- srv.south);
+    }
+    \node[align=center, text=ampl!80!black] at (1.65,1.65)
+      {3. devuelve\\su adaptador};
+    \node[text=black!65] at (2.95,-0.6) {Las fotos no salen de cada cliente.};
+    % (b) Un adaptador LoRA en una capa
+    \node[font=\small\bfseries, anchor=west] at (7.55,3.75)
+      {(b) Un adaptador LoRA en una capa};
+    \node (xin) at (9.75,-0.4) {entrada $x$};
+    \node[modelo, minimum width=1.5cm, minimum height=1.5cm] (W) at (8.75,1.2)
+      {$W$\\congelada};
+    \draw[extra] (9.95,0.45) -- (11.55,0.45) -- (11.1,1.0) -- (10.4,1.0) -- cycle;
+    \draw[extra] (10.4,1.4) -- (11.1,1.4) -- (11.55,1.95) -- (9.95,1.95) -- cycle;
+    \node at (10.75,0.72) {$A$};
+    \node at (10.75,1.68) {$B$};
+    \node[draw=black!70, circle, inner sep=0.6pt] (sum) at (9.75,2.55) {$+$};
+    \node (out) at (9.75,3.1) {$Wx + BAx$};
+    \draw[semithick, black!70] (xin) -- (9.75,0.1);
+    \draw[baja] (9.75,0.1) -| (W.south);
+    \draw[baja] (9.75,0.1) -| (10.75,0.45);
+    \draw[baja] (10.75,1.0) -- (10.75,1.4);
+    \node[anchor=west, font=\scriptsize, text=ampl!80!black] at (10.78,1.2) {$r$};
+    \draw[baja] (W.north) |- (sum.west);
+    \draw[baja] (10.75,1.95) |- (sum.east);
+    \draw[baja] (sum) -- (out);
+    \node[anchor=west, align=left, text=ampl!80!black] at (11.75,1.2)
+      {solo se entrenan\\$A$ y $B$; el rango $r$\\es su tamaño};
+    \node[text=black!65] at (10.6,-1.0)
+      {Al terminar se suma a los pesos: $W \leftarrow W + BA$};
+  \end{tikzpicture}
+  \caption{(a) En cada ronda, el servidor envía el adaptador, cada cliente lo
+  entrena con sus fotos y lo devuelve, y el servidor promedia los que recibe
+  (FedAvg). (b) LoRA deja congelados los pesos $W$ de una capa y entrena dos
+  matrices pequeñas, $A$ y $B$, cuyo producto se suma a la salida de la capa.
+  Elaboración propia.}
+  \label{fig:fed-lora}
+\end{figure}
+
+Los clientes se simulan con los conjuntos públicos, en dos escenarios. En el
+de centros, cada conjunto hace de un centro con su cámara y su cocina.
+Nutrition5k aporta 2.475 platos de entrenamiento, OmniFood8K 5.060 escenas y
+NutritionVerse-Real 624 fotos, y cada centro se evalúa con su propia parte
+apartada (la prueba de Nutrition5k, la de OmniFood8K y la validación de
+NutritionVerse-Real). En el de usuarios, los 158 platos de entrenamiento de
+NutritionVerse-Real se reparten entre ocho usuarios de la misma cámara de
+móvil. El reparto se hace por plato, para que todas las fotos de un plato sean
+del mismo usuario, y cada uno queda con unos 20 platos y entre 76 y 80 fotos.
+Los ocho se evalúan con las 265 fotos de validación de NutritionVerse-Real, de
+67 platos que ningún usuario tiene. Cada forma de federar se compara con que
+cada cliente entrene solo con sus fotos y con juntarlas todas en un servidor
+(figura~\ref{fig:federado}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{por-que-federar.pdf}
+  \caption{PMAE medio de cada forma de usar las fotos de los clientes con un
+  adaptador LoRA (semilla~0), (a) entre tres centros y (b) entre ocho usuarios.
+  En (b), los puntos sueltos son los usuarios de uno en uno. La zona gris marca
+  el aprendizaje federado. Elaboración propia.}
+  \label{fig:federado}
+\end{figure}
+
+Los resultados indican cuándo hace falta federar. Con cientos de fotos por
+cliente basta con que cada centro adapte su propio modelo, y federar solo hace
+falta si un mismo modelo debe servir a todos. Con unas 80 fotos por usuario, en
+cambio, el adaptador propio de cada usuario deja el error en el 51--54\,\%, y
+federarlo entre los ocho lo baja al 23,1\,\% en DINOv2-S y al 28,0\,\% en
+MobileNetV2 (tres semillas), a 3,4 y 5,5 puntos de juntar todas las fotos en un
+servidor. LoRA iguala o mejora al reentrenamiento completo en todos los casos
+federados y envía entre 3 y 13 veces menos datos por ronda, que además pueden
+viajar en 8 bits sin perder precisión. A DINOv2-S le basta un adaptador de
+rango 8 y MobileNetV2 necesita uno de rango 32, que aun así envía menos de la
+mitad que el modelo completo.
+
+Un modelo adaptado solo con fotos de móvil olvida Nutrition5k, así que lo
+recomendado es mantener el modelo de Nutrition5k y dar a los móviles su propio
+adaptador federado. Si un único modelo debe servir para las dos cámaras, hay
+que incluir en la federación un centro con las fotos de Nutrition5k. Con
+FedAvg ese centro, que tiene muchas más fotos, da muchos más pasos de
+entrenamiento por ronda que cada usuario y domina el promedio. FedNova es una
+variante que, antes de promediar, divide la actualización de cada cliente por
+el número de pasos que ha dado, para que ninguno pese más por haber entrenado
+más. Con ella el modelo único queda unos 3 puntos peor en las fotos de móvil
+que la opción de los dos adaptadores. En la placa, un paso de entrenamiento con
+LoRA tarda 6\,s en MobileNetV2 y 17\,s en DINOv2-S, así que adaptarlo con las
+fotos de un usuario llevaría unos 80 minutos y unas 4 horas.
+
+Por último, no mover las fotos no garantiza la privacidad por sí solo, porque
+los pesos que envía un cliente también pueden revelar algo de sus fotos. La
+privacidad diferencial es la garantía que lo evita. Limita cuánto puede cambiar
+el modelo cada cliente y añade ruido aleatorio al promedio, de forma que viendo
+el modelo final no se pueda saber si un usuario concreto ha participado. Con
+miles de usuarios ese ruido apenas se nota, pero con ocho tapa lo aprendido, y
+un ruido todavía demasiado pequeño para proteger nada ya cuesta entre 7 y 40
+puntos. Con tan pocos clientes no es, por tanto, utilizable. Los clientes son
+simulados a partir de conjuntos públicos, y eso se indicará como límite.
+\pendiente{citas, faltan en Zotero: Wang et al. 2020, FedNova; McMahan et al.
+2018, privacidad diferencial.}
+
+\section{Alternativas analizadas}
+
+Cada decisión se ha tomado midiendo las alternativas
+(tabla~\ref{tab:alternativas}). Varias surgieron de obstáculos: el iPhone~15
+previsto no estuvo disponible, la cuantización por defecto estropeaba todos los
+modelos, DINOv3-L no daba salidas válidas en la NPU y se descartó, Gemini no se
+pudo evaluar con su capa gratuita y los modelos fallaban con otras cámaras. En
+cada caso se buscó y se midió una alternativa antes de seguir.
+
+La última fila de la tabla resume cómo adaptar un modelo a otra cámara, de
+menos a más esfuerzo, y los errores son los de las fotos de móvil de
+NutritionVerse-Real. Sin entrenar nada se puede multiplicar cada salida por un
+factor fijo o reencuadrar, que es ampliar el centro de la foto hasta que el
+plato ocupe lo mismo que en Nutrition5k, y el error se queda en el
+56--57\,\%. Con fotos etiquetadas de la cámara nueva se puede entrenar solo la
+cabeza, que son las últimas capas, las que convierten lo que el modelo ha
+extraído de la foto en los cinco nutrientes, y el error baja al 30--38\,\%. No
+baja más porque con otra cámara también tiene que cambiar lo que el modelo
+extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
+18--23\,\%, y entrenar el modelo entero no lo mejora.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.3cm} P{5.0cm} Y@{}}
+    \toprule
+    Decisión & Alternativas & Elegida y motivo \\
+    \midrule
+    Vista & Fotogramas de cuatro cámaras laterales o foto cenital & Cenital:
+    una imagen por plato, el plato entero y la vista de casi todos los
+    trabajos recientes. \\
+    Recorte & Central de timm, 420 centrado, 448 fijo o 480 píxeles & 448
+    fijo: conserva el 95,6\,\% del plato y la comida (84,0\,\% el de timm). \\
+    Modelos & Una CNN, una MobileNet y un transformador, o varios de cada
+    tipo & Doce modelos y dos referencias; se eligen tres por error y
+    latencia. \\
+    Qué entrenar & La cabeza, parte del modelo o el modelo entero & Por
+    modelo, con el umbral. Con el \emph{backbone} congelado la media es del
+    30,8\,\% en validación, y con ajuste fino, del 24,4\,\%. \\
+    Cuantización & 8 bits por defecto o con otra calibración, activaciones de
+    16 bits o 16 bits & La variante más rápida que pierde menos de 0,73
+    puntos. \\
+    Dispositivo & Comprar un móvil, un iPhone~15, Qualcomm AI Hub o una placa &
+    AI Hub para los móviles y la placa como dispositivo propio. \\
+    Tipo de modelo & Especializado o de visión y lenguaje & Especializado:
+    GPT-6 Luna sin entrenar da un 42,8\,\% y SmolVLM-500M tarda 36--39\,s por
+    foto en la placa sin dar cantidades. \\
+    Otra cámara & Sin entrenar (un factor por salida o reencuadrar la foto)
+    o entrenando la cabeza, un adaptador LoRA o el modelo entero; cada cliente
+    por separado, juntando las fotos o federando & LoRA, propio de cada cliente
+    si tiene cientos de fotos y federado con FedAvg si tiene pocas. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Principales decisiones del trabajo. Los errores son PMAE medio.
+  Elaboración propia.}
+  \label{tab:alternativas}
+\end{table}
+
+\sinbarrera
+\section{Leyes y normativa}
+
+La tabla~\ref{tab:normativa} recoge las normas que afectan al proyecto y cómo
+las cumple. El compromiso con el Código Ético de la UPC y con el RGPD se firmó
+en la matrícula del TFG.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{3.2cm} P{5.2cm} Y@{}}
+    \toprule
+    Norma & Qué regula y cómo afecta & Situación del proyecto \\
+    \midrule
+    RGPD (Reglamento (UE) 2016/679) y LOPDGDD (Ley Orgánica 3/2018) & Las
+    fotos de comidas de una persona pueden revelar datos de salud, una
+    categoría especial (arts.~4.15 y 9), y se exige protección de datos desde
+    el diseño (art.~25). & Solo se usan conjuntos públicos. El demostrador no
+    guarda ni envía las fotos y el federado evita moverlas. Con usuarios reales
+    harían falta consentimiento explícito (art.~9.2.a) y una evaluación de
+    impacto (art.~35). \\
+    Reglamento (UE) 2017/745 de productos sanitarios & Es producto sanitario el
+    software destinado a diagnosticar, prevenir o tratar enfermedades
+    (art.~2.1). & La salida es una estimación experimental, no un consejo
+    médico. Un uso clínico, como pautar dietas, exigiría certificarlo. \\
+    Reglamento (UE) 2024/1689 de inteligencia artificial & Clasifica los
+    sistemas por riesgo y excluye los desarrollados solo para investigación
+    científica (art.~2.6). & Es investigación. Una aplicación nutricional sin
+    fin médico no es de alto riesgo (anexo III), salvo dentro de un producto
+    sanitario (art.~6.1). \\
+    Licencias de los datos & Nutrition5k, CC BY 4.0; OmniFood8K, CC BY-NC 4.0;
+    NutritionVerse-Real, CC BY-NC-SA 4.0. & Uso no comercial, con la fuente
+    citada en las figuras que muestran sus fotos. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Normativa aplicable y cumplimiento. Elaboración propia.}
+  \label{tab:normativa}
+\end{table}
+
+\section{Integración de conocimientos}
+
+El trabajo combina el aprendizaje automático y la visión por computador con
+otras materias del grado. La estadística sirve para separar las mejoras del
+ruido, con semillas, intervalos por \emph{bootstrap} y comparaciones por pares.
+La arquitectura de computadores y los sistemas empotrados aparecen en la
+cuantización, la NPU y la CPU ARM de la placa, y los sistemas distribuidos, en
+el aprendizaje federado y su coste de comunicación. Se aplica también
+ingeniería del software, con un paquete de Python con pruebas y ejecuciones
+reproducibles, desarrollo web en el demostrador y nutrición para comprobar las
+etiquetas con los factores de 9, 4 y 4\,kcal/g (sección~\ref{sec:datos}).
+Entre las soluciones propias, una regla que solo
+mide cuánta foto ocupa la comida reproduce el error de masa de los modelos con
+otras cámaras y explicó su causa, y LoRA se aplica a las convoluciones de
+1$\times$1 de MobileNetV2, que contienen el 95,5\,\% de los pesos de su
+\emph{backbone}.
+
+\conbarrera
+\section{Seguimiento y próximos pasos}
+
+Con la dirección se acordaron, entre otras cosas, el título definitivo
+(21/11/2026) y mejorar el análisis de datos. Quedan por hacer el análisis y la
+redacción de la ampliación federada, la síntesis, el análisis de sostenibilidad
+y la revisión de la memoria con la dirección.
+
+\section{Conclusiones}
+
+\begin{itemize}
+  \item El proyecto va por delante de lo planificado: M2 se cumplió con seis
+  semanas de margen y las fechas finales se mantienen.
+  \item Con un mismo protocolo, los modelos elegidos reducen el error de la
+  línea base del 73 al 17--22\,\%, y en un móvil actual responden en menos de
+  20\,ms sin perder precisión.
+  \item El resultado más crítico es que los modelos no sirven con otra cámara
+  sin fotos de ella. Federar un adaptador LoRA entre ocho usuarios con unas 80
+  fotos cada uno baja su error del 51--54 al 23\,\% en DINOv2-S, sin que las
+  fotos salgan de su dispositivo.
+  \item Los cambios en el dispositivo, las herramientas y el presupuesto no
+  afectan a los objetivos y reducen el coste previsto.
+\end{itemize}
+
+\bibliographystyle{unsrtnat-doi}
+\bibliography{Tesis}
+
+\end{document}

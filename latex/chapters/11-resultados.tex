@@ -171,7 +171,7 @@ la mayor diferencia se da entre MobileNetV2 y DINOv2-L, con 7,6\,g y 9,8\,kcal
     MobileNetV4-Conv-M & 21,23\,\% & 10,2\,MB & 0,31\,ms & 1,62\,ms \\
     MobileNetV4-Hybrid-M & 20,88\,\% & 13,3\,MB & 0,55\,ms & falla en la NPU \\
     DeiT-Tiny & 21,33\,\% & 7,0\,MB & 0,91\,ms & 4,16\,ms \\
-    \textbf{DINOv2-S} & 19,15\,\% & 24,3\,MB & 2,03\,ms & falla en la NPU \\
+    \textbf{DINOv2-S} & 19,15\,\% & 24,3\,MB & 2,03\,ms & 148\,ms (CPU) \\
     Swin-T & 19,87\,\% & 58,7\,MB & 4,74\,ms & 93,0\,ms (CPU) \\
     \textbf{DINOv2-L} & 17,02\,\% & 1.217,7\,MB & 17,1\,ms & 1.955\,ms (CPU) \\
     \bottomrule
@@ -189,7 +189,7 @@ la mayor diferencia se da entre MobileNetV2 y DINOv2-L, con 7,6\,g y 9,8\,kcal
   semillas) frente a la latencia de la variante más rápida que conserva la
   precisión, en tres dispositivos. La línea une los modelos de la frontera, los
   que ningún otro mejora a la vez en error y en latencia. En color, los tres
-  modelos elegidos. En el Galaxy A73 faltan los dos modelos sin ninguna
+  modelos elegidos. En el Galaxy A73 falta MobileNetV4-Hybrid-M, sin ninguna
   variante precisa medida. Elaboración propia.}
   \label{fig:pareto}
 \end{figure}
@@ -205,8 +205,8 @@ La figura~\ref{fig:pareto} representa la frontera entre error y latencia en un
 móvil de gama alta, en uno de gama media y en la placa, y no todos los modelos
 están en ella. DeiT-Tiny queda fuera en los tres dispositivos, porque siempre
 hay una MobileNetV4 más rápida y al menos igual de precisa. Swin-T queda fuera
-en el S25, donde DINOv2-S es más rápido, y entra en el A73, donde DINOv2-S no
-tiene ninguna variante precisa.
+en el S25, donde DINOv2-S es más rápido, y entra en el A73, donde los dos
+corren en la CPU y Swin-T es más rápido (93 frente a 148\,ms).
 
 La frontera cambia además con el dispositivo. En el S25 los siete modelos
 responden en menos de 20\,ms, así que la latencia no descarta ninguno y la
