@@ -27,11 +27,6 @@
 \usepackage{microtype}
 % Cada figura o tabla se coloca antes de que empiece la sección siguiente.
 \usepackage[section]{placeins}
-\makeatletter
-% Entre \sinbarrera y \conbarrera, una tabla puede quedar tras el inicio de la sección siguiente.
-\newcommand{\sinbarrera}{\let\barreraguardada\@fb@secFB \let\@fb@secFB\relax}
-\newcommand{\conbarrera}{\let\@fb@secFB\barreraguardada}
-\makeatother
 
 \setstretch{1.06}
 \setlength{\parindent}{0pt}
@@ -112,7 +107,8 @@ memoria. Lo hecho hasta ahora es lo siguiente:
 \end{itemize}
 
 Está en curso la memoria, con un borrador avanzado. Quedan la síntesis, el
-cierre de la sostenibilidad y de algunos apartados, la entrega y la defensa. La tabla~\ref{tab:resultados} resume los resultados finales de los mejores modelos obtenidos.
+cierre de la sostenibilidad y de algunos apartados, la entrega de la memoria,
+el 15/01/2027, y la defensa. La tabla~\ref{tab:resultados} resume los resultados finales de los mejores modelos obtenidos.
 
 \begin{table}[ht]
   \centering
@@ -145,15 +141,18 @@ han cumplido antes de lo previsto. Los cambios afectan al dispositivo
 
 \subsection{Planificación}
 
-La figura~\ref{fig:gantt} compara la planificación del GEP con la real. El hito
-M1 (23/10/2026) se cumplió a tiempo, y el M2, previsto para el 11/12/2026, el
-01/11/2026. Los entrenamientos se lanzaron en GPU alquiladas por horas, donde,
-por ejemplo, las 36 ejecuciones del ajuste fino ocuparon unas 5 horas, y la
-validación \emph{edge} se adelantó a mediados de noviembre. El margen se ha
-dedicado a ampliaciones que no cambian los objetivos: dos conjuntos de datos
-externos, el demostrador, que el GEP preveía como opcional, y el aprendizaje
-federado. El fin técnico (M3, 08/01/2027), la entrega (M4, 12--18/01/2027) y
-la defensa (M5, 19--25/01/2027) no cambian.
+La figura~\ref{fig:gantt} compara la planificación del GEP con la real, en
+semanas desde el inicio del proyecto. El hito M1 se cumplió en la semana 6, como
+estaba previsto, y el M2, previsto para la semana 13, en la semana 9, cuatro
+semanas antes. Los entrenamientos se lanzaron en GPU alquiladas por
+horas, donde, por ejemplo, las 36 ejecuciones del ajuste fino ocuparon unas 5
+horas, y la validación \emph{edge} se adelantó de las semanas 13--16 a las
+semanas 9 y 10. El margen se ha dedicado a ampliaciones que no cambian los
+objetivos: dos conjuntos de datos externos, el demostrador, que el GEP preveía
+como opcional, y el aprendizaje federado. El fin técnico (M3, semana 17) y la
+defensa (M5, semana 19) no cambian, y la entrega de la memoria (M4) queda
+fijada el 15/01/2027, dentro de la semana 18 prevista. Quedan, por tanto, unas
+cuatro semanas hasta la entrega.
 
 \begin{figure}[ht]
   \centering
@@ -213,7 +212,7 @@ la defensa (M5, 19--25/01/2027) no cambian.
       \ganttmilestone[hito]{M3}{17}\ganttmilestone[hito]{M4}{18}%
       \ganttmilestone[hito]{M5}{19}%
       \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M1}{6}%
-      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M2}{7}\\
+      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M2}{9}\\
     \ganttgroup{Ampliaciones}{1}{1}\\
     \ganttbar[ampl]{Conjuntos de datos externos}{11}{12}\\
     \ganttbar[ampl]{Demostrador en la placa}{11}{13}\\
@@ -222,8 +221,8 @@ la defensa (M5, 19--25/01/2027) no cambian.
   \end{ganttchart}
   \caption{Planificación del GEP (barras grises) frente a la real (barras
   finas): en azul lo hecho, rayado lo que falta y en naranja las ampliaciones
-  que el GEP no preveía. Los rombos grises son las fechas de los hitos en el GEP
-  y los azules, las fechas en que se cumplieron M1 y M2. Semanas desde el
+  que el GEP no preveía. Los rombos grises son los hitos en el GEP y los
+  azules, las semanas en que se cumplieron M1 y M2. Semanas desde el
   14/09/2026. Elaboración propia.}
   \label{fig:gantt}
 \end{figure}
@@ -273,11 +272,15 @@ preveía el GEP. La tabla~\ref{tab:stack} recoge lo que ha cambiado.
 
 El presupuesto del GEP era de 13\,008,52\,€, con 1\,797,53\,€ de costes
 genéricos (tabla~\ref{tab:presupuesto}). El cómputo ha costado unos 36\,\$ en
-los experimentos finales, del orden de lo previsto aunque en otro proveedor, y
-falta sumar las pruebas de octubre con los fotogramas laterales. El cambio mayor
+los experimentos finales, del orden de lo previsto aunque en otro proveedor. El
+cambio mayor
 es el dispositivo, porque los 350\,€ previstos no se han gastado al medir los
-móviles en la nube. Los costes genéricos bajan a unos 1\,440\,€ más el coste de
-la placa.
+móviles en la nube. La placa se valora en 82,90\,€, su precio de catálogo, con
+lo que los costes genéricos bajan a unos 1\,523\,€. La dedicación hasta la
+semana 13 se estima en unas 420\,h de las 540 previstas, repartiendo las horas
+de cada tarea del GEP entre sus semanas. Es una estimación de la planificación
+y no un registro de horas, y la dedicación real ha sido algo mayor. Quedan unas
+120\,h previstas para las cuatro semanas hasta la entrega y para la defensa.
 
 \begin{table}[ht]
   \centering
@@ -288,10 +291,10 @@ la placa.
     \midrule
     Cómputo en la nube (Colab Pro / RunPod) & 40,00\,€ & $\approx$32,50\,€ ($\approx$36\,\$) \\
     Imprevisto de cómputo (migrar a RunPod) & 29,97\,€ & incluido arriba \\
-    Dispositivo \emph{edge} & 350,00\,€ & 0\,€ en móviles; placa \pendiente{coste} \\
+    Dispositivo \emph{edge} & 350,00\,€ & 0\,€ en móviles; placa 82,90\,€ \\
     Modelos de visión y lenguaje & --- & 0\,€ (suscripción ya existente) \\
     Portátil y espacio de trabajo & 1\,407,53\,€ & sin cambios \\
-    Personal (540\,h) & 9\,455,56\,€ & \pendiente{horas reales} \\
+    Personal (540\,h) & 9\,455,56\,€ & $\approx$420\,h hasta la semana 13 \\
     \bottomrule
   \end{tabularx}
   \caption{Partidas del presupuesto que cambian respecto al GEP, con
@@ -350,10 +353,12 @@ para modelos de lenguaje, y se ha llevado a la estimación nutricional, donde
 las fotos etiquetadas están repartidas entre quienes pesan lo que comen. En la
 búsqueda bibliográfica no se ha encontrado ningún trabajo que adapte así un
 estimador de nutrientes. Los más cercanos federan un sistema de segmentación y
-cálculo de volumen (iLog 2.1 y 2.2) o usan LoRA con modelos de visión y
-lenguaje entrenados en un servidor (CaLoRAify). \pendiente{citas, faltan en
-Zotero: Lian 2026; Hu et al. 2021, LoRA; McMahan et al. 2017, FedAvg; Sun et
-al. 2024, LoRA federado; iLog 2.1 y 2.2 y CaLoRAify, vistos solo en resúmenes.}
+cálculo de volumen (iLog 2.1 y 2.2
+\citep{siripurapuILog21Calorie,siripurapuILog22Volume2026}) o usan LoRA con
+modelos de visión y lenguaje entrenados en un servidor (CaLoRAify).
+\pendiente{citas, faltan en Zotero: Lian 2026; Hu et al. 2021, LoRA; McMahan
+et al. 2017, FedAvg; Sun et al. 2024, LoRA federado; CaLoRAify, visto solo en
+su resumen.}
 El trabajo no se limita a trasladar la técnica. Mide cuándo hace falta federar
 y cuándo basta un adaptador por cliente, aplica LoRA a una red convolucional,
 MobileNetV2, y mide cuánto costaría entrenar en la placa
@@ -450,9 +455,10 @@ NutritionVerse-Real.
 
 \section{Resultados principales}
 
-Con el mismo protocolo, el error baja del 73,27\,\% de la línea base al
-17--22\,\% de los modelos elegidos, y el modelo adecuado depende del
-dispositivo (figura~\ref{fig:pareto}). En un móvil de gama alta la NPU ejecuta
+La línea base es predecir siempre la media de cada nutriente en los platos de
+entrenamiento, sin mirar la foto, y su PMAE medio es del 73,27\,\%. Con el
+mismo protocolo, los modelos elegidos lo bajan al 17--22\,\%, y el modelo
+adecuado depende del dispositivo (figura~\ref{fig:pareto}). En un móvil de gama alta la NPU ejecuta
 incluso DINOv2-L en 17,1\,ms, mientras que en la placa, que solo tiene CPU,
 MobileNetV2 tarda 68\,ms y DINOv2-L 9,4\,s.
 
@@ -472,8 +478,8 @@ MobileNetV2 tarda 68\,ms y DINOv2-L 9,4\,s.
   \caption{PMAE medio de los tres modelos, entrenados solo con Nutrition5k, en
   la prueba de Nutrition5k y de OmniFood8K y en la validación de
   NutritionVerse-Real (media de tres semillas; la raya vertical va de la peor a
-  la mejor). La línea discontinua es el error de predecir siempre la media de
-  Nutrition5k. Elaboración propia.}
+  la mejor). La línea discontinua es la línea base, que predice siempre la
+  media de Nutrition5k. Elaboración propia.}
   \label{fig:otras-camaras}
 \end{figure}
 
@@ -496,9 +502,9 @@ Del resto de resultados destacan los siguientes:
   lo llevan. Un modelo mayor no arregla estos platos, porque la información
   no está en la imagen.
   \item El resultado más crítico es que, con fotos de otra cámara, los tres
-  modelos fallan más que predecir siempre la media de Nutrition5k
+  modelos fallan más que la línea base, la media de Nutrition5k
   (figura~\ref{fig:otras-camaras}). En OmniFood8K dan un 61--68\,\% frente al
-  55\,\% de la media, y en NutritionVerse-Real, un 78--86\,\% frente al
+  55\,\% de la línea base, y en NutritionVerse-Real, un 78--86\,\% frente al
   73\,\%. Además, el orden de los modelos cambia, y en OmniFood8K el que menos
   falla es MobileNetV2. Fallan porque estiman la masa a partir del tamaño
   aparente del plato, y si el plato se ve más grande, predicen más masa
@@ -696,36 +702,31 @@ mientras que DINOv2-S y DINOv2-L comparten familia y preentrenamiento.
 \section{Ampliación final: aprendizaje federado}
 \label{sec:federado}
 
-Un modelo entrenado con Nutrition5k solo sirve para fotos parecidas a las de su
-entrenamiento. Cuando el entrenamiento incluye fotos etiquetadas de la nueva
-cámara, el error de DINOv2-L con las fotos de móvil de NutritionVerse-Real baja
-del 78,5 al 14,1\,\%. Usar estos modelos con otra cámara exige, por tanto, fotos
-de esa cámara con sus nutrientes medidos, y esas fotos están repartidas. Las
-tienen quienes pesan lo que comen, como un comedor, un grupo de investigación o
-una persona con una báscula, y cada uno tiene pocas. Además, el proyecto
-ejecuta el modelo en el dispositivo para no enviar las fotos, y esa ventaja se
-perdería si para adaptarlo hubiera que subirlas a un servidor.
+Un modelo entrenado con Nutrition5k solo sirve para fotos parecidas a las
+suyas. Cuando el entrenamiento incluye fotos etiquetadas de la cámara nueva, el
+error de DINOv2-L con las fotos de móvil de NutritionVerse-Real baja del 78,5
+al 14,1\,\%. Esas fotos, con sus nutrientes medidos, están repartidas entre
+quienes pesan lo que comen, como un comedor, un grupo de investigación o una
+persona con una báscula, y cada uno tiene pocas. Subirlas a un servidor
+anularía, además, la ventaja de ejecutar el modelo en el dispositivo, que es
+no enviar las fotos.
 
-El aprendizaje federado permite entrenar sin mover las fotos
-(figura~\ref{fig:fed-lora}a). Un servidor envía el modelo a los clientes, cada
-cliente lo entrena con sus fotos, que no salen de su dispositivo, y devuelve
-solo los pesos. El servidor los promedia, dando más peso a quien tiene más
-fotos (FedAvg), y el ciclo se repite durante varias rondas.
-
-Enviar el modelo entero en cada ronda es costoso (24,1\,MB en MobileNetV2 y
-89,4\,MB en DINOv2-S), y por eso se combina con LoRA
-(figura~\ref{fig:fed-lora}b). LoRA deja congelada la matriz de pesos $W$ de una
-capa y le suma el producto de dos matrices pequeñas, $B$ y $A$, que son lo
-único que se entrena, de modo que la capa calcula $Wx + BAx$. El rango $r$ es
-el número de filas de $A$ y de columnas de $B$, es decir, el tamaño del
-adaptador. Con más rango puede aprender cambios más complejos, pero ocupa más
-y hay que enviar más. Como $B$ empieza en cero, al principio el modelo es
-exactamente el de Nutrition5k, y al terminar el producto se suma a $W$, por lo
-que el dispositivo ejecuta la misma arquitectura con el mismo coste. El
-adaptador se añade a las capas lineales de los 6 últimos bloques de DINOv2-S y
-a las 34 convoluciones de 1$\times$1 de MobileNetV2, que contienen el
-95,5\,\% de los pesos de su \emph{backbone}. Cada cliente entrena y envía solo
-el adaptador, de 0,15 a 0,29 millones de parámetros con rango 8, y la cabeza.
+El aprendizaje federado entrena sin moverlas (figura~\ref{fig:fed-lora}a). En
+cada ronda, un servidor envía el modelo a los clientes, cada uno lo entrena con
+sus fotos y devuelve solo los pesos, y el servidor los promedia dando más peso
+a quien tiene más fotos (FedAvg). Como enviar el modelo entero en cada ronda es
+costoso (24,1\,MB en MobileNetV2 y 89,4\,MB en DINOv2-S), cada cliente entrena
+y envía solo la cabeza y un adaptador LoRA (figura~\ref{fig:fed-lora}b). LoRA
+congela la matriz de pesos $W$ de una capa y le suma el producto de dos
+matrices pequeñas, $B$ y $A$, de modo que la capa calcula $Wx + BAx$. El rango
+$r$, el número de filas de $A$ y de columnas de $B$, es el tamaño del
+adaptador, que con más rango aprende cambios más complejos pero ocupa más. Con
+rango 8 tiene de 0,15 a 0,29 millones de parámetros, y se añade a las capas
+lineales de los 6 últimos bloques de DINOv2-S y a las 34 convoluciones de
+1$\times$1 de MobileNetV2, que contienen el 95,5\,\% de los pesos de su
+\emph{backbone}. Como $B$ empieza en cero, se parte exactamente del modelo de
+Nutrition5k, y al terminar el producto se suma a $W$, por lo que el dispositivo
+ejecuta la misma arquitectura con el mismo coste.
 
 \begin{figure}[ht]
   \centering
@@ -778,74 +779,68 @@ el adaptador, de 0,15 a 0,29 millones de parámetros con rango 8, y la cabeza.
     \node[text=black!65] at (10.6,-1.0)
       {Al terminar se suma a los pesos: $W \leftarrow W + BA$};
   \end{tikzpicture}
-  \caption{(a) En cada ronda, el servidor envía el adaptador, cada cliente lo
-  entrena con sus fotos y lo devuelve, y el servidor promedia los que recibe
-  (FedAvg). (b) LoRA deja congelados los pesos $W$ de una capa y entrena dos
-  matrices pequeñas, $A$ y $B$, cuyo producto se suma a la salida de la capa.
-  Elaboración propia.}
+  \caption{(a) Una ronda de aprendizaje federado con FedAvg. (b) Un adaptador
+  LoRA de rango $r$ en una capa, del que solo se entrenan las matrices $A$ y
+  $B$. Elaboración propia.}
   \label{fig:fed-lora}
 \end{figure}
 
-Los clientes se simulan con los conjuntos públicos, en dos escenarios. En el
-de centros, cada conjunto hace de un centro con su cámara y su cocina.
-Nutrition5k aporta 2.475 platos de entrenamiento, OmniFood8K 5.060 escenas y
-NutritionVerse-Real 624 fotos, y cada centro se evalúa con su propia parte
-apartada (la prueba de Nutrition5k, la de OmniFood8K y la validación de
-NutritionVerse-Real). En el de usuarios, los 158 platos de entrenamiento de
-NutritionVerse-Real se reparten entre ocho usuarios de la misma cámara de
-móvil. El reparto se hace por plato, para que todas las fotos de un plato sean
-del mismo usuario, y cada uno queda con unos 20 platos y entre 76 y 80 fotos.
-Los ocho se evalúan con las 265 fotos de validación de NutritionVerse-Real, de
-67 platos que ningún usuario tiene. Cada forma de federar se compara con que
-cada cliente entrene solo con sus fotos y con juntarlas todas en un servidor
-(figura~\ref{fig:federado}).
+Los clientes se simulan con los conjuntos públicos en dos escenarios. En el de
+centros, cada conjunto hace de un centro con su cámara y su cocina (2.475
+platos de entrenamiento en Nutrition5k, 5.060 escenas en OmniFood8K y 624 fotos
+en NutritionVerse-Real) y se evalúa con su parte apartada, la prueba en los dos
+primeros y la validación en el tercero. En el de usuarios, los 158 platos de
+entrenamiento de NutritionVerse-Real se reparten entre ocho usuarios de la
+misma cámara de móvil, por plato para que todas las fotos de uno sean del mismo
+usuario. Cada usuario queda con unos 20 platos y entre 76 y 80 fotos, y los
+ocho se evalúan con las 265 fotos de validación, de 67 platos que ninguno
+tiene. Cada forma de federar se compara con que cada cliente entrene solo con
+sus fotos y con juntarlas todas en un servidor (figura~\ref{fig:federado}).
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.92\textwidth]{por-que-federar.pdf}
   \caption{PMAE medio de cada forma de usar las fotos de los clientes con un
-  adaptador LoRA (semilla~0), (a) entre tres centros y (b) entre ocho usuarios.
-  En (b), los puntos sueltos son los usuarios de uno en uno. La zona gris marca
-  el aprendizaje federado. Elaboración propia.}
+  adaptador LoRA de rango 8 (semilla~0), (a) entre tres centros y (b) entre
+  ocho usuarios. En (b), los puntos sueltos son los usuarios de uno en uno, y
+  con rango 32 MobileNetV2 federado baja del 32,0 al 28,1\,\%. La zona gris
+  marca el aprendizaje federado. Elaboración propia.}
   \label{fig:federado}
 \end{figure}
 
-Los resultados indican cuándo hace falta federar. Con cientos de fotos por
-cliente basta con que cada centro adapte su propio modelo, y federar solo hace
-falta si un mismo modelo debe servir a todos. Con unas 80 fotos por usuario, en
-cambio, el adaptador propio de cada usuario deja el error en el 51--54\,\%, y
-federarlo entre los ocho lo baja al 23,1\,\% en DINOv2-S y al 28,0\,\% en
-MobileNetV2 (tres semillas), a 3,4 y 5,5 puntos de juntar todas las fotos en un
-servidor. LoRA iguala o mejora al reentrenamiento completo en todos los casos
-federados y envía entre 3 y 13 veces menos datos por ronda, que además pueden
-viajar en 8 bits sin perder precisión. A DINOv2-S le basta un adaptador de
-rango 8 y MobileNetV2 necesita uno de rango 32, que aun así envía menos de la
-mitad que el modelo completo.
+Federar hace falta cuando cada cliente tiene pocas fotos. Con cientos de fotos
+basta con que cada centro adapte su propio modelo, salvo que un mismo modelo
+deba servir a todos. Con unas 80 fotos por usuario, en cambio, el adaptador
+propio deja el error en el 51--54\,\%, y federarlo entre los ocho lo baja al
+23,1\,\% en DINOv2-S y al 28,0\,\% en MobileNetV2 (tres semillas), a 3,4 y 5,5
+puntos de juntar todas las fotos en un servidor. LoRA iguala o mejora al
+reentrenamiento completo en todos los casos federados y envía entre 3 y 13
+veces menos datos por ronda, que además pueden viajar en 8 bits sin perder
+precisión. A DINOv2-S le basta un adaptador de rango 8 y MobileNetV2 necesita
+uno de rango 32, que aun así envía menos de la mitad que el modelo completo.
 
-Un modelo adaptado solo con fotos de móvil olvida Nutrition5k, así que lo
-recomendado es mantener el modelo de Nutrition5k y dar a los móviles su propio
+Un modelo adaptado solo con fotos de móvil olvida Nutrition5k, por lo que se
+recomienda mantener el modelo de Nutrition5k y dar a los móviles su propio
 adaptador federado. Si un único modelo debe servir para las dos cámaras, hay
-que incluir en la federación un centro con las fotos de Nutrition5k. Con
-FedAvg ese centro, que tiene muchas más fotos, da muchos más pasos de
-entrenamiento por ronda que cada usuario y domina el promedio. FedNova es una
-variante que, antes de promediar, divide la actualización de cada cliente por
-el número de pasos que ha dado, para que ninguno pese más por haber entrenado
-más. Con ella el modelo único queda unos 3 puntos peor en las fotos de móvil
-que la opción de los dos adaptadores. En la placa, un paso de entrenamiento con
-LoRA tarda 6\,s en MobileNetV2 y 17\,s en DINOv2-S, así que adaptarlo con las
-fotos de un usuario llevaría unos 80 minutos y unas 4 horas.
+que incluir en la federación un centro con las fotos de Nutrition5k, que con
+FedAvg domina el promedio porque, al tener muchas más fotos, da muchos más
+pasos de entrenamiento por ronda que cada usuario. La variante FedNova lo evita
+dividiendo la actualización de cada cliente por los pasos que ha dado antes de
+promediar, y con ella el modelo único queda unos 3 puntos peor en las fotos de
+móvil que la opción de los dos adaptadores. En la placa, un paso de
+entrenamiento con LoRA tarda 6\,s en MobileNetV2 y 17\,s en DINOv2-S, así que
+adaptarlos con las fotos de un usuario llevaría unos 80 minutos y unas 4 horas.
 
-Por último, no mover las fotos no garantiza la privacidad por sí solo, porque
-los pesos que envía un cliente también pueden revelar algo de sus fotos. La
-privacidad diferencial es la garantía que lo evita. Limita cuánto puede cambiar
-el modelo cada cliente y añade ruido aleatorio al promedio, de forma que viendo
-el modelo final no se pueda saber si un usuario concreto ha participado. Con
-miles de usuarios ese ruido apenas se nota, pero con ocho tapa lo aprendido, y
-un ruido todavía demasiado pequeño para proteger nada ya cuesta entre 7 y 40
-puntos. Con tan pocos clientes no es, por tanto, utilizable. Los clientes son
-simulados a partir de conjuntos públicos, y eso se indicará como límite.
-\pendiente{citas, faltan en Zotero: Wang et al. 2020, FedNova; McMahan et al.
-2018, privacidad diferencial.}
+No mover las fotos no garantiza por sí solo la privacidad, porque los pesos que
+envía un cliente también pueden revelar algo de ellas. La garantía que lo
+evita, la privacidad diferencial, limita cuánto puede cambiar el modelo cada
+cliente y añade ruido aleatorio al promedio, de forma que viendo el modelo
+final no se pueda saber si un usuario concreto ha participado. Con miles de
+usuarios ese ruido apenas se nota, pero con ocho no es utilizable, porque un
+ruido todavía demasiado pequeño para proteger nada ya cuesta entre 7 y 40
+puntos. Que los clientes sean simulados a partir de conjuntos públicos se
+indicará como límite. \pendiente{citas, faltan en Zotero: Wang et al. 2020,
+FedNova; McMahan et al. 2018, privacidad diferencial.}
 
 \section{Alternativas analizadas}
 
@@ -905,7 +900,23 @@ extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
   \label{tab:alternativas}
 \end{table}
 
-\sinbarrera
+\section{Integración de conocimientos}
+
+El trabajo combina el aprendizaje automático y la visión por computador con
+otras materias del grado. La estadística sirve para separar las mejoras del
+ruido, con semillas, intervalos por \emph{bootstrap} y comparaciones por pares.
+La arquitectura de computadores y los sistemas empotrados aparecen en la
+cuantización, la NPU y la CPU ARM de la placa, y los sistemas distribuidos, en
+el aprendizaje federado y su coste de comunicación. Se aplica también
+ingeniería del software, con un paquete de Python con pruebas y ejecuciones
+reproducibles, desarrollo web en el demostrador y nutrición para comprobar las
+etiquetas con los factores de 9, 4 y 4\,kcal/g (sección~\ref{sec:datos}).
+Entre las soluciones propias, una regla que solo
+mide cuánta foto ocupa la comida reproduce el error de masa de los modelos con
+otras cámaras y explicó su causa, y LoRA se aplica a las convoluciones de
+1$\times$1 de MobileNetV2, que contienen el 95,5\,\% de los pesos de su
+\emph{backbone}.
+
 \section{Leyes y normativa}
 
 La tabla~\ref{tab:normativa} recoge las normas que afectan al proyecto y cómo
@@ -944,35 +955,19 @@ en la matrícula del TFG.
   \label{tab:normativa}
 \end{table}
 
-\section{Integración de conocimientos}
-
-El trabajo combina el aprendizaje automático y la visión por computador con
-otras materias del grado. La estadística sirve para separar las mejoras del
-ruido, con semillas, intervalos por \emph{bootstrap} y comparaciones por pares.
-La arquitectura de computadores y los sistemas empotrados aparecen en la
-cuantización, la NPU y la CPU ARM de la placa, y los sistemas distribuidos, en
-el aprendizaje federado y su coste de comunicación. Se aplica también
-ingeniería del software, con un paquete de Python con pruebas y ejecuciones
-reproducibles, desarrollo web en el demostrador y nutrición para comprobar las
-etiquetas con los factores de 9, 4 y 4\,kcal/g (sección~\ref{sec:datos}).
-Entre las soluciones propias, una regla que solo
-mide cuánta foto ocupa la comida reproduce el error de masa de los modelos con
-otras cámaras y explicó su causa, y LoRA se aplica a las convoluciones de
-1$\times$1 de MobileNetV2, que contienen el 95,5\,\% de los pesos de su
-\emph{backbone}.
-
-\conbarrera
 \section{Seguimiento y próximos pasos}
 
-Con la dirección se acordaron, entre otras cosas, el título definitivo
-(21/11/2026) y mejorar el análisis de datos. Quedan por hacer el análisis y la
+Con la dirección se han mantenido un par de reuniones largas y, después, un
+contacto activo a lo largo del trabajo. En ese seguimiento se acordaron, entre
+otras cosas, el título definitivo (semana 10) y mejorar el análisis de datos. Quedan por hacer el análisis y la
 redacción de la ampliación federada, la síntesis, el análisis de sostenibilidad
-y la revisión de la memoria con la dirección.
+y la revisión de la memoria con la dirección, en las cuatro semanas que faltan
+para la entrega de la memoria, el 15/01/2027.
 
 \section{Conclusiones}
 
 \begin{itemize}
-  \item El proyecto va por delante de lo planificado: M2 se cumplió con seis
+  \item El proyecto va por delante de lo planificado: M2 se cumplió con cuatro
   semanas de margen y las fechas finales se mantienen.
   \item Con un mismo protocolo, los modelos elegidos reducen el error de la
   línea base del 73 al 17--22\,\%, y en un móvil actual responden en menos de
