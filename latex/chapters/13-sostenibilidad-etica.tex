@@ -67,10 +67,12 @@ puede perder precisión, y es justamente lo que este trabajo quiere cuantificar.
 Considero que la realización de este proyecto tiene un impacto ambiental
 reducido. El consumo de mi portátil está acotado a un máximo de 35,1\,kWh
 durante las 540 horas (potencia máxima de su cargador, 65\,W, por 540\,h), y el impacto principal es el de las GPU en la nube.
-Las fases de los experimentos finales con horas anotadas suman unas 33 horas de
-GPU y 4 de CPU (tabla~\ref{tab:coste-gpu}), casi siempre con una RTX~4090.
-\pendiente{horas totales de GPU, incluidas las fases sin horas anotadas, y
-energía estimada con la potencia de la GPU.} Para minimizarlo reutilizo recursos que ya existen: un
+Los experimentos finales sumaron unas 43 horas de GPU y 4 de CPU en RunPod
+(tabla~\ref{tab:coste-gpu}): 37 en una RTX~4090, 5 en una RTX PRO 4500 y 1,3
+en una RTX~4000 Ada. Con la potencia máxima de cada tarjeta, 450, 200 y 130\,W
+\pendiente{cita: especificaciones de NVIDIA de las tres tarjetas}, las GPU
+consumieron como máximo unos 18\,kWh, la mitad de la cota del portátil, sin
+contar el resto del servidor ni la refrigeración del centro de datos. Para minimizarlo reutilizo recursos que ya existen: un
 conjunto de datos público (Nutrition5k), pesos preentrenados en ImageNet en
 lugar de entrenar desde cero y el portátil que ya tenía. Además, pruebo cada
 experimento con una pequeña parte de los datos antes de lanzarlo completo, no
@@ -120,7 +122,7 @@ ejecución del proyecto (el uso de un modelo así) y los riesgos y limitaciones.
      & Desarrollo del TFG & Ejecución & Riesgos y limitaciones \\
     \midrule
     Ambiental & GPU alquiladas por horas, pruebas piloto antes de cada fase,
-    pesos preentrenados. Horas totales: \tbd. & Inferencia local en el móvil,
+    pesos preentrenados. Unas 43\,h de GPU, como máximo 18\,kWh. & Inferencia local en el móvil,
     de 0,25 a 17,1\,ms por imagen en un S25. & Repetir entrenamientos por
     cambios de diseño; el paso a la vista cenital obligó a repetirlos todos. \\
     \addlinespace
@@ -146,8 +148,7 @@ El trabajo responde a la dificultad de registrar a mano lo que se come
 \citep{whittonSystematicReviewExamining2022}. La necesidad la he definido yo, a
 partir de la literatura y de las aplicaciones comerciales que ya ofrecen esta
 función \citep{HowUseMeal2026,Healthify,CalAIFood}, y se ha concretado con la
-dirección. \pendiente{confirmar si se ha consultado a usuarios o a
-profesionales de la nutrición.}
+dirección.
 
 \subsection{Consecuencias más allá de las previstas}
 

@@ -167,6 +167,70 @@ Los costes genéricos no se asignan a una tarea concreta.
   \label{tab:cg}
 \end{table}
 
+\begin{cambiogep}
+La tabla~\ref{tab:cg-real} compara los costes genéricos previstos con los
+reales. El cómputo se hizo en RunPod, el plan alternativo de los imprevistos, y
+costó unos 37\,\$ en los experimentos finales (tabla~\ref{tab:coste-gpu}),
+del orden de lo previsto. No se compró ningún móvil: la latencia se midió con
+Qualcomm AI Hub, gratuito según su página de preguntas frecuentes
+\pendiente{cita: FAQ de Qualcomm AI Hub}, y la placa Arduino UNO Q de 4\,GB se
+valora en 82,90\,€, su precio de catálogo \pendiente{cita: ficha de la placa
+en la tienda de Arduino}. La evaluación de GPT-6 Luna usó una suscripción a
+ChatGPT Plus ya existente, sin pago por uso, y SmolVLM y los modelos
+publicados por otros autores se ejecutaron sin coste en el portátil o en la
+placa. Con ello, los costes genéricos bajan de
+1\,797,53\,€ a unos 1\,524\,€.
+\end{cambiogep}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Concepto} & \textbf{GEP} & \textbf{Real} \\
+    \midrule
+    Amortización del portátil & 57,53\,€ & sin cambios \\
+    Software & 0,00\,€ & 0,00\,€ \\
+    Cómputo (Colab Pro en el GEP, RunPod) & 40,00\,€ & $\approx$33,20\,€ ($\approx$37\,\$) \\
+    Espacio de trabajo (\emph{coworking}) & 1\,350,00\,€ & sin cambios \\
+    Dispositivo \emph{edge} & 350,00\,€ & 82,90\,€ (placa) \\
+    Modelos de visión y lenguaje & --- & 0,00\,€ \\
+    \midrule
+    \textbf{Total CG} & \textbf{1\,797,53\,€} & $\approx$\textbf{1\,524\,€} \\
+    \bottomrule
+  \end{tabular}
+  \caption[Costes genéricos previstos y reales]{Costes genéricos previstos y
+  reales, con 1\,\$\,$\approx$\,0,90\,€ como en el GEP. Elaboración propia.}
+  \label{tab:cg-real}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Fase & Horas de pod & Coste (\$) \\
+    \midrule
+    Etapa 1: cabezas sobre características guardadas (150) & $\approx$1,3 & --- \\
+    Etapa 2: profundidad del ajuste fino (36 ejecuciones) & $\approx$5 & $\approx$3,6 \\
+    Etapa 3: semillas 1 y 2 de los finalistas (14) & $\approx$2,6 & $\approx$2,3 \\
+    Etapa 3: cambios de receta (38) & $\approx$7,2 & $\approx$6,4 \\
+    Referencias grandes, semilla 0 & $\approx$7 & $\approx$6,2 \\
+    DINOv2-L, semillas 1 y 2 (dos pods) & $\approx$1,7 & $\approx$1,6 \\
+    Variantes que solo existen al entrenar & 5,17 & $\approx$4,6 \\
+    Conjunto unificado (GPU y CPU) & 3,15 + 1,1 & $\approx$2,9 \\
+    Con NutritionVerse-Real (GPU y CPU) & 3,36 + 0,1 & $\approx$3,0 \\
+    Exportación de DINOv2-L para la placa (CPU) & $\approx$3 & 0,34 \\
+    Aprendizaje federado y LoRA (174) & $\approx$6,7 & $\approx$6,0 \\
+    \bottomrule
+  \end{tabular}
+  \caption[Coste de GPU por fase]{Coste de GPU en RunPod por fase de los
+  experimentos finales, en total unas 43 horas de GPU y 37\,\$. Una RTX~4090
+  salvo en la etapa 1 (RTX~4000 Ada, sin coste anotado) y la 2 (RTX PRO 4500).
+  Elaboración propia a partir de los registros de cada fase.}
+  \label{tab:coste-gpu}
+\end{table}
+
 \section{Contingencia}
 
 Se aplica una contingencia del 15\,\%, dentro del rango habitual del 10--20\,\%
@@ -260,5 +324,17 @@ se desvía más del 15\,\% o el sobrecoste acumulado supera la mitad de la
 contingencia, se revisan la planificación y el alcance con la dirección. Si el
 sobrecoste se debe a uno de los imprevistos presupuestados, se cubre con su partida; en otro
 caso, con la contingencia.
+
+\begin{cambiogep}
+Con los datos disponibles, los costes genéricos se desvían unos +274\,€, es
+decir, se gastó menos de lo previsto, por el dispositivo y el cómputo. De las
+reservas solo se materializó el imprevisto de cómputo, cuyo coste queda dentro
+de lo gastado en RunPod, y la contingencia no se ha usado. La dedicación hasta
+la semana 13 se estima en unas 420\,h de las 540 previstas, repartiendo las
+horas de cada tarea entre sus semanas. Es una estimación a partir de la
+planificación y no un registro de horas, y la dedicación real ha sido algo
+mayor. \pendiente{dedicación final y desviación del coste de personal al
+cerrar la memoria.}
+\end{cambiogep}
 
 \endgroup

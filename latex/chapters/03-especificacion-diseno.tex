@@ -20,6 +20,18 @@ La incorporación de profundidad, texto u
 otras modalidades queda fuera del núcleo y solo se abordará como
 extensión si los objetivos principales ya están cumplidos.
 
+\begin{cambiogep}
+El hito M2 se cumplió cuatro semanas antes de lo previsto y ese margen se
+dedicó a extensiones, sin cambiar los objetivos ni el alcance. La principal, la
+adaptación a otras cámaras con LoRA y aprendizaje federado, no estaba
+prevista: surgió al comprobar que los modelos fallan con fotos de otros
+conjuntos de datos y se desarrolla en el capítulo~\ref{chap:federado}. La
+profundidad se probó como información adicional durante el entrenamiento, sin
+llegar a ser una entrada de los modelos, junto con la destilación, los
+ingredientes y los modelos de visión y lenguaje
+(sección~\ref{sec:extensiones} y anexo~\ref{app:complementarios}).
+\end{cambiogep}
+
 
 \section{Objetivos específicos}
 
@@ -40,6 +52,16 @@ extensión si los objetivos principales ya están cumplidos.
   \item Analizar errores, limitaciones y casos en los que las imágenes no
   proporcionan información suficiente.
 \end{enumerate}
+
+\begin{cambiogep}
+Los ocho objetivos se mantienen. En el cuarto, la selección fue de doce modelos
+preentrenados de los tres tipos previstos (cinco MobileNet, cuatro
+transformadores y tres CNN o híbridos), entrenados con una receta común, y de
+dos modelos grandes de referencia (capítulo~\ref{chap:modelos}). En el
+séptimo, el entorno \emph{edge} quedó definido como cuatro móviles Snapdragon,
+medidos con Qualcomm AI Hub, y una placa Arduino UNO Q
+(capítulo~\ref{chap:despliegue}).
+\end{cambiogep}
 
 \section{Justificación}
 
@@ -138,6 +160,12 @@ El proyecto deberá producir los siguientes resultados:
 Un demostrador visual sencillo será opcional. No se considera necesario para
 responder a la pregunta de investigación, pero será útil para ilustrar los resultados.
 
+\begin{cambiogep}
+El demostrador se hizo: una página web servida por la placa Arduino UNO Q que
+estima los nutrientes de una foto con los modelos elegidos
+(sección~\ref{sec:demostrador}).
+\end{cambiogep}
+
 \section{Requisitos funcionales}
 
 \begin{enumerate}
@@ -176,6 +204,14 @@ de información visual incompleta. Los resultados también dependerán de la
 calidad y representatividad de Nutrition5k o de los conjuntos de datos utilizados. Estos
 proceden de un contexto de captura concreto y no representan todas las comidas posibles.
 
+\begin{cambiogep}
+La última restricción se confirmó: con fotos de otras cámaras, el error de los
+modelos elegidos sube del 17--22\,\% en Nutrition5k al 61--68\,\% en
+OmniFood8K y al 78--86\,\% en NutritionVerse-Real
+(sección~\ref{sec:res-unificado}), lo que motivó la adaptación del capítulo~\ref{chap:federado}. Los demás obstáculos que
+aparecieron se comentan con los riesgos (sección~\ref{sec:gestion-riesgos}).
+\end{cambiogep}
+
 \section{Stack tecnológico previsto}
 
 El desarrollo se realizará en \textbf{Python}, para mantener en un mismo
@@ -203,3 +239,37 @@ dispositivo finalmente seleccionados:
   lo permite tras los experimentos. Permite cargar una imagen y
   mostrar la predicción sin construir una aplicación o un servicio completos.
 \end{itemize}
+
+\begin{cambiogep}
+El desarrollo siguió en Python con PyTorch, timm, pandas y Matplotlib, y con
+Git y LaTeX para el código y la memoria. La tabla~\ref{tab:stack} recoge lo
+que cambió.
+\end{cambiogep}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}
+      >{\raggedright\arraybackslash}p{4.6cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    En el GEP & Usado & Motivo \\
+    \midrule
+    Google Colab Pro & RunPod, GPU alquiladas por horas & Era el plan
+    alternativo del GEP (sección~\ref{sec:gestion-riesgos}); se paga solo lo
+    que se usa. \\
+    TensorBoard & Weights \& Biases & Reúne las curvas de todos los
+    entrenamientos. Solo recibe métricas, sin imágenes. \\
+    LiteRT con \texttt{litert-torch} & ONNX, que Qualcomm AI Hub compila a
+    LiteRT o al \emph{runtime} de Qualcomm & El ONNX se comprueba en el
+    portátil con onnxruntime (0,01 puntos de diferencia como mucho). \\
+    Streamlit & Página web propia servida por la placa & Se usa desde
+    cualquier móvil conectado a la WiFi de la placa. \\
+    --- & LoRA y FedAvg programados sobre PyTorch & Control de qué se entrena
+    y de cómo se promedia (capítulo~\ref{chap:federado}). \\
+    \bottomrule
+  \end{tabularx}
+  \caption[Cambios en las herramientas]{Cambios en las herramientas respecto
+  al GEP. Elaboración propia.}
+  \label{tab:stack}
+\end{table}

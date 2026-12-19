@@ -141,7 +141,15 @@ Después de entrenar, el adaptador se suma a los pesos, y el dispositivo ejecuta
 la misma arquitectura con el mismo coste. Cada ejecución lo comprueba
 comparando, en cuatro platos de prueba, las salidas del modelo con adaptador y
 las del modelo ya fusionado. En las ejecuciones de la receta recomendada la
-diferencia máxima fue de 0,017, con salidas del orden de 1.
+diferencia máxima fue de 0,017, con salidas del orden de 1. Esa diferencia
+viene de la precisión de la GPU, no de la fusión: la comprobación se hizo con
+TF32, el formato reducido que la GPU usa por defecto en las convoluciones y que
+aquí se activó también en las multiplicaciones de matrices, con unos tres
+decimales de precisión. El modelo fusionado redondea la suma de los pesos y el
+otro, cada parte por separado. Repetida en el portátil con el modelo de partida
+y un adaptador aleatorio, la diferencia es menor de una millonésima en float32
+y sube a unas milésimas al imitar el redondeo de TF32 (0,0015 a 0,0031 en
+MobileNetV2 y 0,0002 a 0,0003 en DINOv2-S), del orden de lo medido en la GPU.
 
 \subsection{Métodos y comparación}
 

@@ -203,6 +203,21 @@ El código de cada tarea indica su tipo:
   \emph{Estimación:} $\approx$2 h por cada dimensión: privacidad, sesgo, seguridad, recursos, explicabilidad y uso indebido.}
 \end{description}
 
+\begin{cambiogep}
+Las tareas se mantienen, con tres cambios de contenido. DT03 no fijaba la
+vista: la primera iteración usó fotogramas de los vídeos laterales y el
+30/10/2026 se pasó a la foto cenital, la más usada en los trabajos recientes
+con Nutrition5k, repitiendo con ella todos los experimentos
+(sección~\ref{sec:vista-recorte}). DT06 a DT11 no diseñaron una CNN propia:
+los tres tipos de modelo se cubrieron con doce modelos preentrenados y una
+receta común (tabla~\ref{tab:backbones}). EP04, DT12 y DT13 usaron ONNX y
+Qualcomm AI Hub en lugar de LiteRT con \texttt{litert-torch}
+(tabla~\ref{tab:stack}). Además, los conjuntos de datos externos que DT04
+planteaba unir se usaron para probar los modelos con otras cámaras, y se
+añadieron el demostrador y la adaptación con LoRA y aprendizaje federado, que
+el GEP no preveía.
+\end{cambiogep}
+
 \subsection{Resumen de horas, dependencias y recursos}
 
 En la tabla, ``Pred.'' identifica las tareas que deben finalizar antes de que
@@ -334,6 +349,14 @@ las horas reales y una nueva estimación del trabajo restante.
   \label{tab:planificacion-hitos}
 \end{table}
 
+\begin{cambiogep}
+M1 se cumplió en la semana 6, como estaba previsto, y M2 en la 9, cuatro
+semanas antes (figura~\ref{fig:gantt-real}). M3 y M5 no cambian, y M4 quedó
+fijado el 15/01/2027. El registro semanal de horas reales por actividad no se
+llevó, por lo que la dedicación se estima a partir de la planificación
+(capítulo~\ref{chap:gestion-economica}).
+\end{cambiogep}
+
 \thispagestyle{plain}
 \clearpage
 \begin{landscape}
@@ -416,6 +439,89 @@ dedicación activa.
 \end{figure}
 \end{landscape}
 
+\begin{cambiogep}
+La figura~\ref{fig:gantt-real} compara esta planificación con la real. Los
+entrenamientos se lanzaron en GPU alquiladas por horas, donde, por ejemplo, las
+36 ejecuciones del ajuste fino ocuparon unas 5 horas. Eso adelantó M2 y la
+validación \emph{edge}, que pasó de las semanas 13--16 a las 9 y 10. El margen
+se dedicó a extensiones que no cambian los objetivos: dos conjuntos de datos
+externos, el demostrador y la adaptación con LoRA y aprendizaje federado.
+\pendiente{completar las barras de diciembre y enero al cerrar la memoria.}
+\end{cambiogep}
+
+\definecolor{plan}{HTML}{D4D4D4}
+\definecolor{real}{HTML}{2F5D8C}
+\definecolor{ampl}{HTML}{D9822B}
+\begin{figure}[H]
+  \centering
+  \small
+  \ganttset{
+    real/.style={bar height=0.36, bar top shift=0.32,
+                 bar/.append style={fill=real, draw=none}},
+    falta/.style={bar height=0.36, bar top shift=0.32,
+                  bar/.append style={pattern=north east lines,
+                                     pattern color=real, draw=real}},
+    ampl/.style={bar height=0.36, bar top shift=0.32,
+                 bar/.append style={fill=ampl, draw=none}},
+    amplfalta/.style={bar height=0.36, bar top shift=0.32,
+                      bar/.append style={pattern=north east lines,
+                                         pattern color=ampl, draw=ampl}},
+    hito/.style={inline, milestone inline label node/.append style={
+                 anchor=north, font=\tiny, yshift=-1pt, xshift=-6.5pt}},
+  }
+  \begin{ganttchart}[
+      vgrid={*{20}{black!10, very thin}},
+      x unit=0.47cm,
+      y unit chart=0.44cm,
+      y unit title=0.4cm,
+      title height=0.9,
+      title/.style={fill=black!5, draw=white},
+      title label font=\scriptsize,
+      bar label font=\scriptsize,
+      group label font=\scriptsize\bfseries,
+      milestone label font=\scriptsize,
+      bar height=0.7,
+      bar top shift=0.15,
+      bar/.append style={fill=plan, draw=none},
+      group/.append style={draw=none, fill=none},
+      group label node/.append style={align=right, text width=5.6cm},
+      bar label node/.append style={align=right, text width=5.6cm},
+      milestone label node/.append style={align=right, text width=5.6cm},
+      milestone height=0.5,
+      milestone top shift=0.25,
+      milestone/.append style={fill=plan, draw=black!45},
+    ]{1}{20}
+    \gantttitle{sep.}{3}\gantttitle{oct.}{4}\gantttitle{nov.}{4}%
+    \gantttitle{dic.}{5}\gantttitle{ene.}{4}\\
+    \gantttitlelist{1,...,20}{1}\\
+    \ganttgroup{Tareas del GEP}{1}{1}\\
+    \ganttbar{Estudio previo (EP01--EP03)}{1}{6}\ganttbar[real]{}{1}{6}\\
+    \ganttbar{Datos y línea base (DT01--DT05)}{1}{6}\ganttbar[real]{}{1}{6}\\
+    \ganttbar{Modelos de tres familias (DT06--DT11)}{6}{13}\ganttbar[real]{}{5}{8}\\
+    \ganttbar{Despliegue \emph{edge} (EP04, DT12--DT13)}{13}{16}\ganttbar[real]{}{9}{10}\\
+    \ganttbar{Evaluación y errores (AR01--AR02)}{7}{16}\ganttbar[real]{}{7}{11}\\
+    \ganttbar{Síntesis y sostenibilidad (AR03--AR04)}{15}{17}\ganttbar[falta]{}{13}{16}\\
+    \ganttbar{Memoria y seguimiento (GEP04--GEP05)}{1}{17}\ganttbar[real]{}{1}{13}%
+      \ganttbar[falta]{}{14}{17}\\
+    \ganttbar{Defensa (GEP06)}{18}{20}\ganttbar[falta]{}{18}{20}\\
+    \ganttmilestone{Hitos}{6}\ganttmilestone[hito]{M2}{13}%
+      \ganttmilestone[hito]{M3}{17}\ganttmilestone[hito]{M4}{18}%
+      \ganttmilestone[hito]{M5}{19}%
+      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M1}{6}%
+      \ganttmilestone[hito, milestone/.append style={fill=real, draw=real}]{M2}{9}\\
+    \ganttgroup{Extensiones}{1}{1}\\
+    \ganttbar[ampl]{Conjuntos de datos externos}{11}{12}\\
+    \ganttbar[ampl]{Demostrador en la placa}{11}{13}\\
+    \ganttbar[ampl]{LoRA y aprendizaje federado}{12}{13}\ganttbar[amplfalta]{}{14}{14}
+  \end{ganttchart}
+  \caption[Planificación del GEP y real]{Planificación del GEP (barras grises)
+  frente a la real (barras finas): en azul lo hecho, rayado lo previsto hasta la
+  entrega y en naranja las extensiones que el GEP no preveía. Los rombos grises
+  son los hitos del GEP y los azules, las semanas en que se cumplieron M1 y M2.
+  Semanas desde el 14/09/2026. Elaboración propia.}
+  \label{fig:gantt-real}
+\end{figure}
+
 \clearpage
 \section{Recursos}
 \label{sec:planificacion-recursos}
@@ -466,7 +572,18 @@ desempeña, aunque todas recaigan sobre la misma persona.
   \label{tab:planificacion-recursos}
 \end{table}
 
-\clearpage
+\begin{cambiogep}
+R4 fue RunPod, con GPU alquiladas por horas. R5 quedó concretado el 02/11/2026.
+La primera opción, un iPhone~15, no estuvo disponible, y la latencia y el error
+se midieron en cuatro móviles reales con Qualcomm AI Hub, un servicio sin coste
+que compila los modelos y los ejecuta en dispositivos de su nube: un Galaxy S25
+y un S23 de gama alta, un dispositivo de referencia con Snapdragon 7 Gen 4 y un
+Galaxy A73 de gama media de 2022. Es más variedad de la que daría un único
+móvil comprado. Como dispositivo propio se usa una placa Arduino UNO Q (cuatro
+núcleos Cortex-A53 y 4\,GB de memoria), que ejecuta el demostrador y, sin
+acelerador, es el caso más limitado.
+\end{cambiogep}
+
 \section{Seguimiento y gestión de riesgos}
 \label{sec:gestion-riesgos}
 
@@ -511,6 +628,17 @@ opcionales serán las primeras en descartarse.
   probará con antelación. Si algún modelo no resulta viable, se intentará
   cuantizarlo o se probará otro modelo eficiente y se documentará la limitación.
 \end{description}
+
+\begin{cambiogep}
+Se materializaron tres riesgos. El de cómputo se resolvió con el plan
+alternativo, RunPod, desde el principio de los experimentos completos. La
+incompatibilidad con el entorno \emph{edge} apareció en la cuantización, que
+por defecto estropeaba todos los modelos y se resolvió con otra calibración o
+con activaciones de 16 bits, y en DINOv3-L, que no daba salidas válidas en la
+NPU y se descartó (capítulo~\ref{chap:despliegue}). La generalización pobre
+apareció con fotos de otras cámaras y dio lugar a la adaptación con LoRA y
+aprendizaje federado (capítulo~\ref{chap:federado}).
+\end{cambiogep}
 \endgroup
 
 \endgroup

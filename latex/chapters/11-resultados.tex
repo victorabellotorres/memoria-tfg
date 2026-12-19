@@ -550,9 +550,14 @@ ejecuta en el dispositivo es el mismo y cuesta lo mismo.
 En MobileNetV2 no cambia nada (0,06 puntos). Una explicación posible, que no se
 ha comprobado, es que DINOv2-S comparte familia y preentrenamiento con el
 profesor y MobileNetV2 no. El DINOv2-S destilado también está en el
-demostrador, pero las medidas en móviles del capítulo~\ref{chap:despliegue} son
-del modelo sin destilar.
-\pendiente{medir w8a16 de DINOv2-S destilado en AI Hub.}
+demostrador. Las medidas en móviles del capítulo~\ref{chap:despliegue} son del
+modelo sin destilar, pero el destilado (semilla~0) se ha medido igual: con
+pesos de 8 bits y activaciones de 16 en la NPU, pierde 0,06 puntos en
+validación y nada en prueba (18,03\,\%) tanto en el S25 como en el S23, y tarda
+1,9 y 3,7\,ms, frente a 2,0 y 3,8\,ms del sin destilar. En el A73, en float,
+tampoco pierde nada y tarda 153\,ms. En el 7 Gen~4 AI Hub no consiguió cargarlo
+(falla al componer el grafo, dos intentos), aunque el sin destilar sí se
+ejecutó.
 
 \begin{table}[htbp]
   \centering

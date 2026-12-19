@@ -346,19 +346,19 @@ rango de DINOv2-L.
 
 La aportación más propia es la adaptación a otras cámaras. Ya se ha publicado
 que estos modelos pierden la escala en gramos al cambiar de conjunto de datos y
-que el error baja al entrenar con fotos del conjunto nuevo, pero eso exige
-reunir las fotos en un servidor. Para evitarlo se ha tomado de la literatura de
-aprendizaje federado la idea de federar adaptadores LoRA, pensados en origen
-para modelos de lenguaje, y se ha llevado a la estimación nutricional, donde
-las fotos etiquetadas están repartidas entre quienes pesan lo que comen. En la
+que el error baja al entrenar con fotos del conjunto nuevo
+\citep{lian2026escala}, pero eso exige reunir las fotos en un servidor. Para
+evitarlo se ha tomado de la literatura de aprendizaje federado
+\citep{mcmahan2017fedavg} la idea de federar adaptadores LoRA
+\citep{sun2024lorafederado}, pensados en origen para modelos de lenguaje
+\citep{hu2022lora}, y se ha llevado a la estimación nutricional, donde las
+fotos etiquetadas están repartidas entre quienes pesan lo que comen. En la
 búsqueda bibliográfica no se ha encontrado ningún trabajo que adapte así un
 estimador de nutrientes. Los más cercanos federan un sistema de segmentación y
 cálculo de volumen (iLog 2.1 y 2.2
-\citep{siripurapuILog21Calorie,siripurapuILog22Volume2026}) o usan LoRA con
-modelos de visión y lenguaje entrenados en un servidor (CaLoRAify).
-\pendiente{citas, faltan en Zotero: Lian 2026; Hu et al. 2021, LoRA; McMahan
-et al. 2017, FedAvg; Sun et al. 2024, LoRA federado; CaLoRAify, visto solo en
-su resumen.}
+\citep{siripurapu2025ilog21,siripurapuILog22Volume2026}) o usan LoRA con
+modelos de visión y lenguaje entrenados en un servidor (CaLoRAify
+\citep{yao2024caloraify}).
 El trabajo no se limita a trasladar la técnica. Mide cuándo hace falta federar
 y cuándo basta un adaptador por cliente, aplica LoRA a una red convolucional,
 MobileNetV2, y mide cuánto costaría entrenar en la placa
@@ -534,14 +534,13 @@ masa y las calorías. Por plato, el error medio es de 24\,g de masa y 40\,kcal.
 \subsection{Otras ampliaciones probadas}
 \label{sec:otras-ampliaciones}
 
-Con los objetivos principales cubiertos se probó si dar más información al
-modelo durante el entrenamiento mejora su estimación sin encarecerlo en el
-dispositivo (tabla~\ref{tab:otras}). Un cambio solo se adopta si mejora la
-validación en más de 0,73 puntos. Este umbral de 0,73 sale de entrenar el mismo modelo con otra semilla, lo cual
-cambia su error con una desviación típica de 0,45 puntos, y el umbral es el
-doble de la desviación típica de la diferencia entre dos medias de tres
-semillas ($2 \times 0{,}45\sqrt{2/3} \approx 0{,}73$). Una mejora menor no se
-distingue de volver a entrenar con otra semilla.
+Con los objetivos principales cubiertos, se probó si dar más información al
+modelo al entrenarlo mejora su estimación sin encarecerlo en el dispositivo
+(tabla~\ref{tab:otras}). Un cambio solo se adopta si mejora la validación en
+más de 0,73 puntos. Volver a entrenar con otra semilla ya mueve el error 0,45
+puntos (desviación típica), y el umbral es el doble de lo que varía por ese
+azar la diferencia entre dos medias de tres semillas
+($2 \times 0{,}45\sqrt{2/3} \approx 0{,}73$).
 
 \begin{table}[ht]
   \centering
@@ -572,48 +571,38 @@ distingue de volver a entrenar con otra semilla.
   \label{tab:otras}
 \end{table}
 
-El experimento principal fueron dos cabezas auxiliares, capas pequeñas que se
-colocan sobre las mismas características del \emph{backbone} que usa la
-regresión. La de clasificación predice cuáles de los 128 ingredientes más
-frecuentes hay en el plato, y la de profundidad predice en cada zona de la
-imagen la altura sobre la mesa, medida con el sensor de Nutrition5k. Cada
-cabeza se entrena a la vez que la regresión, sumando su error al de las cinco
-salidas con el mismo peso, y se quita al exportar, así que el modelo del
-dispositivo tiene la misma arquitectura y el mismo coste. La hipótesis era
-que, para acertar los ingredientes o la altura, el \emph{backbone} tendría que
-aprender a reconocer qué hay en el plato y cuánto volumen ocupa. Esos pesos se
-comparten con la regresión, de modo que lo aprendido seguiría ahí después de
-quitar la cabeza y ayudaría a estimar las calorías y la masa.
+El experimento principal fueron dos cabezas auxiliares, capas pequeñas que
+aprenden una tarea extra a la vez que los nutrientes y se quitan al exportar,
+así que el modelo del dispositivo no cambia. Una predice cuáles de los 128
+ingredientes más frecuentes hay en el plato, y la otra, la altura sobre la mesa
+en cada zona de la foto, medida con el sensor de profundidad de Nutrition5k. La
+idea era que, para acertarlas, el modelo aprendería qué hay en el plato y
+cuánto ocupa, y que eso le ayudaría también con la masa y las calorías.
 
-Ninguna de las dos supera el umbral. Los ingredientes cambian el error entre
-$-0{,}37$ y $+0{,}28$ puntos, y la profundidad no ayuda o empeora hasta 1,68
-puntos. Se concluye que, en estos modelos, la profundidad y los ingredientes
-aportan poco, y lo confirma una cota superior, que mide cuánto mejorarían si
-recibieran esa información sin errores (figura~\ref{fig:corrector}). Detrás de
-cada modelo ya entrenado se coloca un corrector lineal que recibe el volumen
-medido por el sensor o la lista real de ingredientes y multiplica cada
-predicción por un factor. El corrector se ajusta con los 278 platos de
-validación, con validación cruzada por platos físicos. No se usan los de
-entrenamiento porque el modelo los ha memorizado (su pérdida allí es de 6 a 8
-veces menor que en validación), y el corrector aprendería que no hay nada que
-corregir. Los de prueba se reservan para la medida final. La mejora no pasa de
-0,40 puntos, porque los modelos ya estiman la masa mejor que el volumen (PMAE
-de masa del 10,6--15,3\,\% frente al 32,4\,\% que da el volumen solo).
+Ninguna supera el umbral: los ingredientes cambian el error entre $-0{,}37$ y
+$+0{,}28$ puntos, y la profundidad no ayuda o lo empeora hasta 1,68. Lo
+confirma una cota superior, que mide cuánto mejorarían los modelos si
+recibieran esa información sin errores (figura~\ref{fig:corrector}). Un
+corrector lineal colocado detrás de cada modelo recibe el volumen medido por el
+sensor o la lista real de ingredientes y multiplica cada predicción por un
+factor. Se ajusta con validación cruzada por platos físicos en los 278 platos
+de validación, porque los de entrenamiento el modelo ya los ha memorizado
+(allí su pérdida es de 6 a 8 veces menor) y no habría nada que corregir. La
+mejora no pasa de 0,40 puntos, porque los modelos ya estiman la masa mejor que
+el volumen (PMAE de masa del 10,6--15,3\,\% frente al 32,4\,\% del volumen
+solo).
 
 Solo se adopta la destilación (figura~\ref{fig:destilacion}), en la que un
-modelo grande, el profesor, enseña a uno pequeño, el alumno. El profesor es
-DINOv2-L, el más preciso pero demasiado lento para la placa, y el alumno,
-DINOv2-S. Durante el entrenamiento los dos ven la misma foto. El profesor, ya
+modelo grande, el profesor, enseña a uno pequeño, el alumno: DINOv2-L, el más
+preciso pero demasiado lento para la placa, enseña a DINOv2-S. El profesor, ya
 entrenado y fijo, resume cada foto en un vector de 2.048 valores, el mismo que
-lee su cabeza para estimar los nutrientes. El alumno aprende los nutrientes
-como siempre y, a la vez, a que su propio vector, de 768 valores y pasado por
-una capa lineal que lo lleva a 2.048, se parezca al del profesor, medido con la
-similitud del coseno. Así aprende a describir el plato como el modelo grande.
-Al exportar se quitan el profesor y la capa lineal, de modo que en el
-dispositivo queda un DINOv2-S normal, con el mismo coste. Su error en la prueba
-baja del 19,15 al 18,33\,\% (tres semillas). En MobileNetV2 no ayuda (+0,06),
-posiblemente porque su arquitectura es muy distinta de la del profesor,
-mientras que DINOv2-S y DINOv2-L comparten familia y preentrenamiento.
+usa para estimar los nutrientes. El alumno aprende los nutrientes como siempre
+y, a la vez, a que su resumen de la misma foto se parezca al del profesor, es
+decir, a describir el plato como el modelo grande. Al exportar solo queda el
+alumno, con el mismo coste, y su error en la prueba baja del 19,15 al
+18,33\,\% (tres semillas). En MobileNetV2 no ayuda (+0,06), posiblemente
+porque su arquitectura es muy distinta de la del profesor, mientras que
+DINOv2-S y DINOv2-L comparten familia y preentrenamiento.
 
 \begin{figure}[ht]
   \centering
@@ -702,31 +691,28 @@ mientras que DINOv2-S y DINOv2-L comparten familia y preentrenamiento.
 \section{Ampliación final: aprendizaje federado}
 \label{sec:federado}
 
-Un modelo entrenado con Nutrition5k solo sirve para fotos parecidas a las
-suyas. Cuando el entrenamiento incluye fotos etiquetadas de la cámara nueva, el
-error de DINOv2-L con las fotos de móvil de NutritionVerse-Real baja del 78,5
-al 14,1\,\%. Esas fotos, con sus nutrientes medidos, están repartidas entre
-quienes pesan lo que comen, como un comedor, un grupo de investigación o una
-persona con una báscula, y cada uno tiene pocas. Subirlas a un servidor
-anularía, además, la ventaja de ejecutar el modelo en el dispositivo, que es
-no enviar las fotos.
+Un modelo entrenado con Nutrition5k falla con otras cámaras: con las fotos de
+móvil de NutritionVerse-Real, DINOv2-L tiene un 78,5\,\% de error, que baja al
+14,1\,\% si se entrena también con fotos etiquetadas de ese móvil. Pero esas
+fotos están repartidas entre quienes pesan lo que comen, como un comedor o una
+persona con báscula, cada uno tiene pocas, y subirlas a un servidor anularía lo
+que se gana ejecutando el modelo en el dispositivo: no enviarlas.
 
 El aprendizaje federado entrena sin moverlas (figura~\ref{fig:fed-lora}a). En
 cada ronda, un servidor envía el modelo a los clientes, cada uno lo entrena con
-sus fotos y devuelve solo los pesos, y el servidor los promedia dando más peso
-a quien tiene más fotos (FedAvg). Como enviar el modelo entero en cada ronda es
-costoso (24,1\,MB en MobileNetV2 y 89,4\,MB en DINOv2-S), cada cliente entrena
-y envía solo la cabeza y un adaptador LoRA (figura~\ref{fig:fed-lora}b). LoRA
-congela la matriz de pesos $W$ de una capa y le suma el producto de dos
-matrices pequeñas, $B$ y $A$, de modo que la capa calcula $Wx + BAx$. El rango
-$r$, el número de filas de $A$ y de columnas de $B$, es el tamaño del
-adaptador, que con más rango aprende cambios más complejos pero ocupa más. Con
-rango 8 tiene de 0,15 a 0,29 millones de parámetros, y se añade a las capas
-lineales de los 6 últimos bloques de DINOv2-S y a las 34 convoluciones de
-1$\times$1 de MobileNetV2, que contienen el 95,5\,\% de los pesos de su
-\emph{backbone}. Como $B$ empieza en cero, se parte exactamente del modelo de
-Nutrition5k, y al terminar el producto se suma a $W$, por lo que el dispositivo
-ejecuta la misma arquitectura con el mismo coste.
+sus fotos y devuelve solo los pesos, y el servidor los promedia, dando más peso
+a quien tiene más fotos (FedAvg \citep{mcmahan2017fedavg}).
+
+Enviar el modelo entero en cada ronda es costoso (24,1\,MB en MobileNetV2 y
+89,4\,MB en DINOv2-S), así que cada cliente entrena y envía solo la cabeza y un
+adaptador LoRA \citep{hu2022lora} (figura~\ref{fig:fed-lora}b). LoRA deja fijos
+los pesos de cada capa y les suma una corrección pequeña, el producto de dos
+matrices cuyo tamaño, el rango, decide cuánto puede aprender y cuánto ocupa.
+Con rango 8 tiene de 0,15 a 0,29 millones de parámetros, repartidos por los 6
+últimos bloques de DINOv2-S o por las convoluciones de 1$\times$1 de
+MobileNetV2, que contienen el 95,5\,\% de los pesos de su \emph{backbone}. La corrección empieza
+en cero y al terminar se suma a los pesos, así que se parte del modelo de
+Nutrition5k y el dispositivo ejecuta el mismo modelo con el mismo coste.
 
 \begin{figure}[ht]
   \centering
@@ -788,18 +774,17 @@ ejecuta la misma arquitectura con el mismo coste.
 Los clientes se simulan con los conjuntos públicos en dos escenarios. En el de
 centros, cada conjunto hace de un centro con su cámara y su cocina (2.475
 platos de entrenamiento en Nutrition5k, 5.060 escenas en OmniFood8K y 624 fotos
-en NutritionVerse-Real) y se evalúa con su parte apartada, la prueba en los dos
-primeros y la validación en el tercero. En el de usuarios, los 158 platos de
-entrenamiento de NutritionVerse-Real se reparten entre ocho usuarios de la
-misma cámara de móvil, por plato para que todas las fotos de uno sean del mismo
-usuario. Cada usuario queda con unos 20 platos y entre 76 y 80 fotos, y los
-ocho se evalúan con las 265 fotos de validación, de 67 platos que ninguno
-tiene. Cada forma de federar se compara con que cada cliente entrene solo con
-sus fotos y con juntarlas todas en un servidor (figura~\ref{fig:federado}).
+en NutritionVerse-Real) y se evalúa con su parte apartada (la prueba, o la
+validación en NutritionVerse-Real). En el de usuarios, los 158 platos de
+entrenamiento de NutritionVerse-Real se reparten por platos entre ocho usuarios
+con el mismo móvil, unos 20 platos y 76--80 fotos cada uno, que se evalúan con
+las 265 fotos de validación, de 67 platos que ninguno tiene. Federar se compara
+con que cada cliente entrene solo y con juntar todas las fotos en un servidor
+(figura~\ref{fig:federado}).
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.92\textwidth]{por-que-federar.pdf}
+  \includegraphics[width=0.84\textwidth]{por-que-federar.pdf}
   \caption{PMAE medio de cada forma de usar las fotos de los clientes con un
   adaptador LoRA de rango 8 (semilla~0), (a) entre tres centros y (b) entre
   ocho usuarios. En (b), los puntos sueltos son los usuarios de uno en uno, y
@@ -808,39 +793,34 @@ sus fotos y con juntarlas todas en un servidor (figura~\ref{fig:federado}).
   \label{fig:federado}
 \end{figure}
 
-Federar hace falta cuando cada cliente tiene pocas fotos. Con cientos de fotos
-basta con que cada centro adapte su propio modelo, salvo que un mismo modelo
-deba servir a todos. Con unas 80 fotos por usuario, en cambio, el adaptador
-propio deja el error en el 51--54\,\%, y federarlo entre los ocho lo baja al
-23,1\,\% en DINOv2-S y al 28,0\,\% en MobileNetV2 (tres semillas), a 3,4 y 5,5
-puntos de juntar todas las fotos en un servidor. LoRA iguala o mejora al
-reentrenamiento completo en todos los casos federados y envía entre 3 y 13
-veces menos datos por ronda, que además pueden viajar en 8 bits sin perder
-precisión. A DINOv2-S le basta un adaptador de rango 8 y MobileNetV2 necesita
-uno de rango 32, que aun así envía menos de la mitad que el modelo completo.
+Federar hace falta cuando cada cliente tiene pocas fotos. Con cientos, basta
+con que cada centro adapte su propio modelo, salvo que uno solo deba servir a
+todos. Con unas 80 por usuario, el adaptador de cada uno deja el error en el
+51--54\,\%, y federarlo entre los ocho lo baja al 23,1\,\% en DINOv2-S y al
+28,0\,\% en MobileNetV2 (tres semillas), a 3,4 y 5,5 puntos de juntar todas
+las fotos. Frente a federar el modelo entero, LoRA da el mismo error o menos y
+envía de 3 a 13 veces menos datos por ronda, que pueden viajar en 8 bits sin
+perder precisión. DINOv2-S necesita rango 8 y MobileNetV2 rango 32, y aun así
+envía menos de la mitad que el modelo entero.
 
-Un modelo adaptado solo con fotos de móvil olvida Nutrition5k, por lo que se
-recomienda mantener el modelo de Nutrition5k y dar a los móviles su propio
-adaptador federado. Si un único modelo debe servir para las dos cámaras, hay
-que incluir en la federación un centro con las fotos de Nutrition5k, que con
-FedAvg domina el promedio porque, al tener muchas más fotos, da muchos más
-pasos de entrenamiento por ronda que cada usuario. La variante FedNova lo evita
-dividiendo la actualización de cada cliente por los pasos que ha dado antes de
-promediar, y con ella el modelo único queda unos 3 puntos peor en las fotos de
-móvil que la opción de los dos adaptadores. En la placa, un paso de
-entrenamiento con LoRA tarda 6\,s en MobileNetV2 y 17\,s en DINOv2-S, así que
-adaptarlos con las fotos de un usuario llevaría unos 80 minutos y unas 4 horas.
+Un modelo adaptado solo con fotos de móvil olvida Nutrition5k, así que conviene
+conservar el de Nutrition5k y dar a los móviles su propio adaptador federado. Un
+único modelo para las dos cámaras exige federar también un centro con las fotos
+de Nutrition5k, que con FedAvg domina el promedio porque, al tener muchas más
+fotos, da muchos más pasos por ronda. La variante FedNova
+\citep{wang2020fednova} lo corrige dividiendo lo que aporta cada cliente por
+sus pasos, y con ella el modelo único queda unos 3 puntos por detrás de los dos
+modelos separados en las fotos de móvil. En la placa, un paso de entrenamiento
+con LoRA tarda 6\,s en MobileNetV2 y 17\,s en DINOv2-S: adaptarlos con las
+fotos de un usuario llevaría unos 80 minutos y unas 4 horas.
 
-No mover las fotos no garantiza por sí solo la privacidad, porque los pesos que
-envía un cliente también pueden revelar algo de ellas. La garantía que lo
-evita, la privacidad diferencial, limita cuánto puede cambiar el modelo cada
-cliente y añade ruido aleatorio al promedio, de forma que viendo el modelo
-final no se pueda saber si un usuario concreto ha participado. Con miles de
-usuarios ese ruido apenas se nota, pero con ocho no es utilizable, porque un
-ruido todavía demasiado pequeño para proteger nada ya cuesta entre 7 y 40
-puntos. Que los clientes sean simulados a partir de conjuntos públicos se
-indicará como límite. \pendiente{citas, faltan en Zotero: Wang et al. 2020,
-FedNova; McMahan et al. 2018, privacidad diferencial.}
+No mover las fotos no basta para garantizar la privacidad: los pesos que envía
+un cliente también pueden revelar algo de ellas. La privacidad diferencial
+\citep{mcmahan2018privacidad} lo evita limitando cuánto puede cambiar el modelo
+cada cliente y añadiendo ruido al promedio, para que no se pueda saber si un
+usuario ha participado. Con miles de usuarios ese ruido apenas se nota, pero con
+ocho, aun siendo demasiado pequeño para proteger nada, ya cuesta entre 7 y 40
+puntos. Que los clientes sean simulados se indicará como límite.
 
 \section{Alternativas analizadas}
 
@@ -850,18 +830,6 @@ previsto no estuvo disponible, la cuantización por defecto estropeaba todos los
 modelos, DINOv3-L no daba salidas válidas en la NPU y se descartó, Gemini no se
 pudo evaluar con su capa gratuita y los modelos fallaban con otras cámaras. En
 cada caso se buscó y se midió una alternativa antes de seguir.
-
-La última fila de la tabla resume cómo adaptar un modelo a otra cámara, de
-menos a más esfuerzo, y los errores son los de las fotos de móvil de
-NutritionVerse-Real. Sin entrenar nada se puede multiplicar cada salida por un
-factor fijo o reencuadrar, que es ampliar el centro de la foto hasta que el
-plato ocupe lo mismo que en Nutrition5k, y el error se queda en el
-56--57\,\%. Con fotos etiquetadas de la cámara nueva se puede entrenar solo la
-cabeza, que son las últimas capas, las que convierten lo que el modelo ha
-extraído de la foto en los cinco nutrientes, y el error baja al 30--38\,\%. No
-baja más porque con otra cámara también tiene que cambiar lo que el modelo
-extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
-18--23\,\%, y entrenar el modelo entero no lo mejora.
 
 \begin{table}[ht]
   \centering
@@ -889,9 +857,8 @@ extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
     Tipo de modelo & Especializado o de visión y lenguaje & Especializado:
     GPT-6 Luna sin entrenar da un 42,8\,\% y SmolVLM-500M tarda 36--39\,s por
     foto en la placa sin dar cantidades. \\
-    Otra cámara & Sin entrenar (un factor por salida o reencuadrar la foto)
-    o entrenando la cabeza, un adaptador LoRA o el modelo entero; cada cliente
-    por separado, juntando las fotos o federando & LoRA, propio de cada cliente
+    Otra cámara & Sin entrenar, o entrenando la cabeza, un adaptador LoRA o el
+    modelo entero; por cliente, juntando las fotos o federando & LoRA, propio de cada cliente
     si tiene cientos de fotos y federado con FedAvg si tiene pocas. \\
     \bottomrule
   \end{tabularx}
@@ -899,6 +866,19 @@ extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
   Elaboración propia.}
   \label{tab:alternativas}
 \end{table}
+
+La última fila de la tabla resume cómo adaptar un modelo a otra cámara, de
+menos a más esfuerzo, y los errores son los de las fotos de móvil de
+NutritionVerse-Real. Sin entrenar nada se puede multiplicar cada salida por un
+factor fijo o reencuadrar, que es ampliar el centro de la foto hasta que el
+plato ocupe lo mismo que en Nutrition5k, y el error se queda en el
+56--57\,\%. Con fotos etiquetadas de la cámara nueva se puede entrenar solo la
+cabeza, que son las últimas capas, las que convierten lo que el modelo ha
+extraído de la foto en los cinco nutrientes, y el error baja al 30--38\,\%. No
+baja más porque con otra cámara también tiene que cambiar lo que el modelo
+extrae de la foto. Eso es lo que hace un adaptador LoRA, que lo deja en el
+18--23\,\%, y entrenar el modelo entero no lo mejora.
+
 
 \section{Integración de conocimientos}
 
@@ -981,6 +961,7 @@ para la entrega de la memoria, el 15/01/2027.
 \end{itemize}
 
 \bibliographystyle{unsrtnat-doi}
-\bibliography{Tesis}
+% La segunda lista son las fuentes que aún no están en Zotero (ver su cabecera).
+\bibliography{Tesis,informe-seguimiento-extra}
 
 \end{document}
