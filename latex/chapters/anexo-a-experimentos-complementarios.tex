@@ -1,17 +1,15 @@
 \chapter{Resultados por semilla y experimentos complementarios}
 \label{app:complementarios}
 
-Este anexo recoge los resultados por semilla y resume las pruebas hechas con
-los objetivos principales ya cubiertos que no cambian los modelos elegidos
-(sección~\ref{sec:extensiones}). Las cifras son de validación y de la semilla~0
-salvo que se indique otra cosa, y el umbral es el de la
-sección~\ref{sec:umbral}.
+Este anexo da los resultados por semilla y las pruebas complementarias, que no cambian los
+modelos elegidos (sección~\ref{sec:extensiones}). Las cifras son de validación y de la semilla~0
+salvo que se indique otra cosa, y el umbral es el de la sección~\ref{sec:umbral}.
 
-\section{Resultados por semilla}
+\section{Resultados por semilla y por pares}
 \label{app:semillas}
 
-Las tablas~\ref{tab:semillas} y~\ref{tab:finalistas-semillas} dan el PMAE
-medio de cada semilla.
+Las tablas~\ref{tab:semillas} y~\ref{tab:finalistas-semillas} dan el PMAE medio de cada semilla, y
+la tabla~\ref{tab:pares}, las diferencias de la figura~\ref{fig:pares} en gramos y kilocalorías.
 
 \begin{table}[htbp]
   \centering
@@ -53,19 +51,38 @@ medio de cada semilla.
   \label{tab:finalistas-semillas}
 \end{table}
 
-\section{Variantes que solo existen al entrenar}
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Objetivo & \shortstack{MobileNetV2\\$-$ DINOv2-S} & \shortstack{DINOv2-S\\$-$ DINOv2-L} & \shortstack{MobileNetV2\\$-$ DINOv2-L} \\
+    \midrule
+    Masa (g) & +5,6 [+3,8, +7,5] & +1,9 [+0,2, +3,8] & +7,6 [+5,2, +9,9] \\
+    Calorías (kcal) & +6,0 [+2,5, +9,5] & +3,7 [+0,7, +6,8] & +9,8 [+5,2, +14,4] \\
+    Grasa (g) & +0,3 [$-$0,1, +0,6] & +0,4 [+0,1, +0,6] & +0,6 [+0,2, +1,0] \\
+    Carbohidratos (g) & +0,8 [+0,4, +1,3] & +0,6 [+0,3, +0,9] & +1,4 [+0,9, +2,0] \\
+    Proteína (g) & +0,8 [+0,4, +1,2] & +0,4 [+0,0, +0,8] & +1,2 [+0,7, +1,8] \\
+    \bottomrule
+  \end{tabular}
+  \caption[Diferencias por pares]{Diferencia media de error absoluto por plato
+  en prueba, primero menos segundo, con su intervalo del 95\,\%. Un valor
+  positivo indica que el primero falla más. Elaboración propia.}
+  \label{tab:pares}
+\end{table}
+
+\section{Información adicional al entrenar}
 \label{sec:variantes-entrenamiento}
 
-Se probaron cuatro formas de dar más información al modelo durante el
-entrenamiento sin cambiar lo que se ejecuta en el dispositivo, ya que las capas
-extra se quitan al exportar. La destilación de representaciones se describe en
-la sección~\ref{sec:destilacion}. El \emph{plan B} entrena cinco DINOv2-L, cada
-uno sin una quinta parte del entrenamiento, para que el alumno aprenda de
-predicciones del profesor sobre imágenes que este no ha visto, y solo se usó
-donde la destilación no pasó la criba. La cabeza de ingredientes predice cuáles
-de los 128 ingredientes más frecuentes hay en el plato, y la de profundidad, la
-altura sobre la mesa en cada casilla del mapa espacial. Los pesos de las
-pérdidas se fijaron antes de ver ningún resultado.
+Se probaron cuatro formas de dar más información al modelo durante el entrenamiento. Las capas extra
+se quitan al exportar, y lo que se ejecuta en el dispositivo no cambia. La destilación de
+representaciones se describe en la sección~\ref{sec:destilacion}. El \emph{plan B} entrena cinco
+DINOv2-L, cada uno sin una quinta parte del entrenamiento, para que el alumno aprenda de predicciones
+sobre imágenes que el profesor no ha visto. Solo se usó donde la destilación no pasó la criba. La
+cabeza de ingredientes predice cuáles de los 128 ingredientes más frecuentes hay en el plato, y la de
+profundidad, la altura sobre la mesa en cada casilla del mapa espacial. Los pesos de las pérdidas se
+fijaron antes de ver ningún resultado.
 
 \begin{table}[htbp]
   \centering
@@ -89,15 +106,13 @@ Solo pasa la criba la destilación en DINOv2-S
 (tabla~\ref{tab:criba-variantes}), que se confirmó con tres semillas
 (tabla~\ref{tab:semillas}).
 
-\section{Cota superior con profundidad e ingredientes}
+\section{Corrección con profundidad e ingredientes}
 \label{sec:cota}
 
-Antes de entrenar con más información se midió cuánto podría aportar en el mejor
-caso. Se corrigieron las predicciones guardadas de los tres modelos con
-información perfecta, ya fuera el volumen calculado con el sensor de
-profundidad o la lista real de ingredientes (solo su presencia, nunca sus
-gramos), mediante un modelo lineal ajustado en validación con validación
-cruzada por grupos.
+Antes de entrenar con más información se estimó cuánto podría aportar. Las predicciones
+guardadas de los tres modelos se corrigieron con datos que la foto no da: el volumen
+calculado con el sensor de profundidad o la lista real de ingredientes (solo su presencia, nunca sus
+gramos). La corrección es un modelo lineal ajustado en validación con validación cruzada por grupos.
 
 \begin{table}[htbp]
   \centering
@@ -112,9 +127,9 @@ cruzada por grupos.
     Volumen + nutrientes & +0,14 & +0,12 & +0,40 \\
     \bottomrule
   \end{tabular}
-  \caption[Cota superior con profundidad e ingredientes]{Mejora del PMAE medio
-  en validación (puntos) al corregir las predicciones con información perfecta.
-  Elaboración propia.}
+  \caption[Corrección con profundidad e ingredientes]{Mejora del PMAE medio en
+  validación (puntos) al corregir las predicciones con el volumen del sensor o los
+  ingredientes reales. Elaboración propia.}
   \label{tab:cota}
 \end{table}
 
@@ -123,7 +138,8 @@ ayudan en grasa, carbohidratos y proteína, pero no en masa, en la misma
 dirección que la ablación de IGSMNet (capítulo~\ref{chap:estado-arte}). El
 volumen casi no aporta, porque los modelos ya estiman la masa mucho mejor que
 el volumen (PMAE de masa del 32,4\,\% con solo el volumen, frente al
-10,6--15,3\,\% de los modelos).
+10,6--15,3\,\% de los modelos). No es una cota superior: recibidos como
+entrada se pueden aprovechar mejor (en IGSMNet, los ingredientes bajan el error 1,9 puntos).
 
 Promediar la predicción sobre las 8 simetrías del recorte cambia la validación
 entre $-0{,}34$ y $+0{,}23$ puntos, con 8 inferencias por foto. El promedio de
@@ -162,10 +178,9 @@ de 24,71 a 25,90 en esa validación.
   \label{tab:nvreal}
 \end{table}
 
-Las cifras de los conjuntos externos son optimistas, ya que la prueba oficial
-de OmniFood8K comparte raciones pesadas con su entrenamiento y los 67 platos de
-validación de NutritionVerse-Real están formados solo por raciones (alimento y
-peso) que aparecen en platos de entrenamiento, recombinadas.
+Las cifras de los conjuntos externos son optimistas. La prueba oficial de OmniFood8K comparte raciones
+pesadas con su entrenamiento. NutritionVerse-Real solo tiene 42 raciones, una por alimento, y las de la
+validación están todas en el entrenamiento.
 
 \section{Modelos de visión y lenguaje}
 \label{sec:res-vlm}
@@ -173,14 +188,13 @@ peso) que aparecen en platos de entrenamiento, recombinadas.
 Como referencia sin entrenamiento, GPT-6 Luna \pendiente{cita: OpenAI, GPT-6
 Luna} recibió el mismo recorte del plato y una única instrucción en inglés que
 pide las cinco cantidades en JSON. Se usó a través de Codex con una suscripción
-ChatGPT Plus, sin pago por uso, y en ese modo responde con las instrucciones de
-sistema de Codex. Respondió los 507 platos de prueba en unos 4,1\,s por plato,
+ChatGPT Plus, así que responde con las instrucciones de sistema de Codex. Respondió los 507 platos de prueba en unos 4,1\,s por plato,
 con un PMAE medio del 42,8\,\% (masa 30,7; calorías 35,7; grasa 51,7;
 carbohidratos 53,1; proteína 42,7). En la validación de NutritionVerse-Real
 obtiene un 58,4\,\%, frente al 62,6\,\% de predecir siempre la mediana y al
 77,9--86,4\,\% de los tres modelos elegidos. Gemini 3.8 Flash \pendiente{cita:
-Google, Gemini 3.8 Flash} no se pudo evaluar en su capa gratuita, limitada a 20
-peticiones al día.
+Google, Gemini 3.8 Flash} no se pudo evaluar con las 20 peticiones diarias de su
+capa gratuita.
 
 \label{sec:res-smolvlm}
 SmolVLM-500M \pendiente{cita: SmolVLM}, cuantizado a 8 bits y servido con
@@ -195,10 +209,10 @@ modelos no las mejora. En la placa tarda 36--39\,s por foto, con un pico de
 \label{sec:res-publicados}
 
 CalorieK \pendiente{cita: CalorieK} (SigLIP2-base, cinco cantidades, entrenado
-con fotogramas laterales de los platos de entrenamiento oficiales) y
-CalorieCLIP \pendiente{cita: CalorieCLIP} (CLIP ViT-B/32, solo calorías,
-entrenado con imágenes de Nutrition5k sin indicar cuáles) se ejecutaron tal
-como se publican sobre el mismo recorte (tabla~\ref{tab:publicados}).
+con los fotogramas laterales del entrenamiento oficial) y CalorieCLIP
+\pendiente{cita: CalorieCLIP} (CLIP ViT-B/32, solo calorías, entrenado con
+imágenes de Nutrition5k sin indicar cuáles) se ejecutaron sin cambios sobre el
+mismo recorte (tabla~\ref{tab:publicados}).
 
 \begin{table}[htbp]
   \centering
@@ -226,9 +240,8 @@ como se publican sobre el mismo recorte (tabla~\ref{tab:publicados}).
   \label{tab:publicados}
 \end{table}
 
-En la prueba cenital, CalorieK duplica el error de los modelos elegidos, y su
-error de calorías sube del 24,1\,\% que publica con fotos laterales al
-32,1\,\%, lo que indica que un modelo publicado no se traslada ni siquiera
-entre cámaras del mismo comedor. Fuera de Nutrition5k queda al nivel de la línea
-base. CaLoRAify \pendiente{cita: CaLoRAify} no se pudo evaluar, porque no
-publica el modelo ajustado.
+En la prueba cenital, el error de CalorieK está entre 1,7 y 2,2 veces el de los modelos elegidos. Su
+error de calorías sube del 24,1\,\% que publica con fotos laterales al 32,1\,\%, así que un modelo
+publicado no se traslada ni siquiera entre dos cámaras del mismo comedor. Fuera de Nutrition5k queda al
+nivel de la línea base. CaLoRAify \pendiente{cita: CaLoRAify} no se pudo evaluar, porque no publica el
+modelo ajustado.

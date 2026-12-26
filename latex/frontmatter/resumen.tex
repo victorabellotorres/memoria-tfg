@@ -1,41 +1,35 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Este trabajo estudia la estimación de la masa, las calorías, las grasas, los
-carbohidratos y las proteínas de un plato a partir de una única fotografía
-cenital, y el coste de ejecutarla en dispositivos con recursos limitados. Con
-un mismo protocolo sobre Nutrition5k se comparan una línea base que predice la
-media, doce modelos preentrenados de cuatro familias y dos modelos grandes de
-referencia, con tres semillas y un umbral explícito para distinguir una mejora
-del ruido.
+Este trabajo estudia la estimación de la masa, las calorías, las grasas, los carbohidratos y
+las proteínas de un plato a partir de una única fotografía cenital, y el coste de ejecutarla en
+dispositivos con recursos limitados. Con un mismo protocolo sobre Nutrition5k se comparan una
+línea base que predice la media, doce modelos preentrenados de cuatro familias y dos modelos
+grandes de referencia. Los finalistas se entrenan con tres semillas, y un umbral separa las
+mejoras del ruido.
 
-Se eligen tres modelos: MobileNetV2 como modelo ligero, DINOv2-S
-como equilibrio y DINOv2-L como el más preciso. En prueba obtienen un PMAE
-medio del 22,37\,\%, el 19,15\,\% y el 17,02\,\% (media de tres semillas),
-frente al 73,27\,\% de la línea base. Destilar las representaciones de
-DINOv2-L en DINOv2-S reduce su error al 18,33\,\% sin cambiar su coste. El
-error restante depende sobre todo del plato, ya que entre el 80 y el 85\,\% de
-su variabilidad se debe a qué plato es, y en los platos que fallan todos los
-modelos parte de la comida no se ve.
+Se eligen tres modelos: MobileNetV2 como modelo ligero, DINOv2-S como equilibrio y DINOv2-L
+como el más preciso. El error se mide con el PMAE, el error absoluto medio en porcentaje de la
+media real, promediado en los cinco valores. En prueba es del 22,37\,\%, el 19,15\,\% y el
+17,02\,\%, frente al 73,27\,\% de la línea base. Destilar DINOv2-L en DINOv2-S reduce el error
+de este al 18,33\,\% sin cambiar su coste. El error que queda depende sobre todo del plato y
+muy poco del modelo. En algunos de los platos en los que fallan todos, parte de la comida no se
+ve.
 
-Los seis finalistas y DINOv2-L se exportan a ONNX, se cuantizan y se miden en
-cuatro móviles Snapdragon mediante Qualcomm AI Hub, con el error
-medido en el propio dispositivo. En un Galaxy S25, MobileNetV2 cuantizado a
-8 bits tarda 0,25\,ms por imagen en la NPU, y DINOv2-L, en coma
-flotante, 17,1\,ms, sin perder precisión. La
-pérdida de precisión al cuantizar se explica por el rango de las activaciones
-de cada modelo y no por su familia, y una medida hecha en el portátil ordena
-los modelos igual que la pérdida medida en el móvil. En los móviles de gama
-media solo los modelos cuantizados aprovechan la NPU. En una placa Arduino
-UNO Q, sin acelerador, MobileNetV2 tarda 68\,ms por foto, y sobre ella se ha
-construido un demostrador web.
+Los seis finalistas y DINOv2-L se exportan a ONNX, se cuantizan y se miden en cuatro móviles
+Snapdragon con Qualcomm AI Hub, donde se mide también el error. En un Galaxy S25, MobileNetV2
+cuantizado a 8 bits tarda 0,25\,ms por imagen en la NPU, y DINOv2-L, en coma flotante,
+17,1\,ms, los dos sin perder precisión. La pérdida al cuantizar depende del rango de las
+activaciones de cada modelo y no de su familia, y se puede anticipar en el portátil. En los
+móviles de gama media solo los modelos cuantizados aprovechan la NPU. En una placa Arduino UNO
+Q, sin acelerador, MobileNetV2 tarda 68\,ms por foto, y sobre ella se ha construido un
+demostrador web.
 
-Fuera de Nutrition5k los modelos fallan más que una constante (78--86\,\% en
-las fotos de móvil de NutritionVerse-Real), porque estiman la masa a partir del
-tamaño aparente del plato. Reencuadrar la foto corrige la escala, pero no el
-orden de los platos. El error se corrige cuando el modelo
-ve fotos etiquetadas de la nueva cámara, y como extensión se estudia cómo
-adaptarlo sin reunir esas fotos, con adaptadores LoRA y aprendizaje federado. LoRA iguala al ajuste del modelo completo enviando entre 3 y 13 veces
-menos datos. Con cientos de fotos por cliente basta un adaptador por cliente,
-mientras que con unas 80 fotos por usuario hace falta federarlo, y el error
-baja del 51--54\,\% al 23\,\% (DINOv2-S) y al 28\,\% (MobileNetV2).
+Con fotos de otras cámaras los modelos fallan más que una constante (78--86\,\% en las fotos de
+móvil de NutritionVerse-Real), porque estiman la masa a partir del tamaño aparente del plato.
+Reencuadrar la foto corrige la escala, pero no el orden de los platos. Hace falta entrenar con
+fotos etiquetadas de la nueva cámara, y como extensión se estudia cómo hacerlo sin reunirlas,
+con adaptadores LoRA y aprendizaje federado. LoRA iguala al ajuste del modelo completo y envía
+entre 3 y 13 veces menos datos. Con cientos de fotos por cliente basta un adaptador por cliente.
+Con unas 80 fotos por usuario conviene federarlo, y el error baja del 51--54\,\% al 23\,\%
+(DINOv2-S) y al 28\,\% (MobileNetV2).

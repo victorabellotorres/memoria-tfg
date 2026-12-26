@@ -1,21 +1,19 @@
 \chapter{Modelos y entrenamiento}
 \label{chap:modelos}
 
-Este capítulo describe los modelos, la receta de entrenamiento y las tres
-etapas con las que se pasó de doce \emph{backbones} a seis finalistas. Dos
-tercios de la mejora sobre la línea base se obtienen ya con un \emph{backbone}
-preentrenado sin ajustar. Todas las cifras son de validación.
+En este capítulo se presentan los modelos comparados, la receta de entrenamiento
+y las tres etapas con las que se pasó de doce \emph{backbones} a seis finalistas.
+Todas las cifras son de validación.
 
 \section{Modelos comparados}
 
 Se han comparado doce \emph{backbones} preentrenados de cuatro familias de
 diseño (tabla~\ref{tab:backbones}). Todos vienen de timm con pesos de
 ImageNet-1k, salvo DINOv2, que se preentrenó de forma autosupervisada sobre
-LVD-142M. Las familias se eligieron para que algunas parejas aíslen un factor.
-FastViT-S12 y FastViT-SA12 solo se diferencian en la atención de la última
-etapa, igual que MobileNetV4-Conv-M y MobileNetV4-Hybrid-M, mientras que Swin-T
-y ConvNeXt-T tienen un coste parecido con atención por ventanas o con
-convoluciones.
+LVD-142M. Algunas parejas se eligieron para aislar un factor. FastViT-S12 y FastViT-SA12
+solo se diferencian en la atención de la última etapa, igual que
+MobileNetV4-Conv-M y MobileNetV4-Hybrid-M. Swin-T y ConvNeXt-T tienen un coste
+parecido, uno con atención por ventanas y el otro con convoluciones.
 
 \begin{table}[H]
   \centering
@@ -58,8 +56,7 @@ los transformadores planos, la entrada de la cabeza es la concatenación del
 \emph{token} CLS y de la media de los \emph{tokens} de imagen. Los objetivos se
 dividen por su media en entrenamiento y la pérdida es el error absoluto medio
 (L1) sobre esos valores escalados, para que los cinco pesen parecido.
-La figura~\ref{fig:arquitectura} resume esta estructura, que es la misma en
-todos los modelos.
+La figura~\ref{fig:arquitectura} muestra la estructura.
 
 \begin{figure}[htbp]
   \centering
@@ -90,42 +87,40 @@ todos los modelos.
 
 \section{Receta común}
 
-Todos los modelos se entrenan con la receta siguiente, y entre ellos solo
-cambia lo que viene con cada punto de partida preentrenado:
+Todos los modelos se entrenan con la misma receta:
 
 \begin{itemize}
   \item AdamW con un \emph{weight decay} de 0,01, tasa de aprendizaje inicial de
   $10^{-4}$ en el \emph{backbone} y de $10^{-3}$ en la cabeza, con decaimiento
   coseno hasta 0 durante 80 épocas y sin calentamiento;
   \item aumento de datos con las 8 simetrías del cuadrado (giros de 90° y
-  reflejos), que tienen sentido en una foto tomada desde arriba;
+  reflejos), que en una foto tomada desde arriba no cambian el plato;
   \item estadísticas de BatchNorm del \emph{backbone} congeladas, sin
   \emph{dropout} ni \emph{drop path}, y entrada de 224 píxeles;
   \item se guarda el punto de control de la época con mejor PMAE medio en
   validación.
 \end{itemize}
 
-El decaimiento coseno se adoptó porque, con una tasa constante, las últimas 20
-épocas de las primeras pruebas oscilaban entre 2 y 5 puntos, más que los
-efectos que se querían medir.
+El decaimiento coseno se adoptó porque, con una tasa constante, la validación
+oscilaba entre 2 y 5 puntos en las últimas 20 épocas de las primeras pruebas, más
+que los efectos que se querían medir.
 
 \section{Etapa 1: cabeza y aumento de datos}
 
 Con los doce \emph{backbones} congelados se entrenaron 150 cabezas sobre
-características guardadas. Las cabezas más grandes ganaban menos de un punto, y
-se eligió la de 512 y 256 unidades, de 3 a 7 veces más pequeña. Las 8
-simetrías mejoraron 10 de los 12 modelos y, en los transformadores planos, CLS
-más media fue mejor que cada uno por separado.
+características guardadas. Las cabezas más grandes mejoraban menos de un punto,
+así que se eligió la de 512 y 256 unidades, de 3 a 7 veces más pequeña. Las 8
+simetrías mejoraron 10 de los 12 modelos. En los transformadores planos, usar CLS
+y la media a la vez fue mejor que cada uno por separado.
 
 \section{Etapa 2: profundidad del ajuste fino}
 
 La tabla~\ref{tab:etapa2} muestra el PMAE medio de validación (semilla~0) según
-cuántas etapas del \emph{backbone} se entrenan. Se tomó \emph{todo} por
-defecto, y un nivel menor solo si lo superaba por más del umbral. La única
-excepción fue DINOv2-S, que con 6 bloques llega a 22,48 frente a 24,62.
-DeiT-Tiny con 10 bloques también superaba el umbral con la semilla~0 (0,80
-puntos), pero con tres semillas la diferencia se redujo a 0,26 y se mantuvo
-\emph{todo}.
+cuántas etapas del \emph{backbone} se entrenan. Por defecto se entrena todo, y se
+elige un nivel menor solo si es mejor por más del umbral. Solo ocurrió con
+DINOv2-S, que con 6 bloques llega a 22,48 frente a 24,62. DeiT-Tiny con 10
+bloques también superaba el umbral con la semilla~0 (0,80 puntos), pero con tres
+semillas la diferencia se redujo a 0,26 y se mantuvo el ajuste completo.
 
 \begin{table}[H]
   \centering
@@ -157,38 +152,41 @@ puntos), pero con tres semillas la diferencia se redujo a 0,26 y se mantuvo
 \end{table}
 
 Los finalistas fueron MobileNetV2, MobileNetV4-Conv-M, MobileNetV4-Hybrid-M,
-DeiT-Tiny y Swin-T con ajuste completo, y DINOv2-S con 6 bloques. Hay al menos
-uno de cada familia, y se mantiene la pareja MobileNetV4-Conv-M y
-MobileNetV4-Hybrid-M, el mismo diseño con y sin atención.
+DeiT-Tiny y Swin-T con ajuste completo, y DINOv2-S con 6 bloques. No son los seis de
+menor error. Hay al menos uno de cada familia, cubren costes muy distintos y se
+conserva la pareja MobileNetV4-Conv-M y MobileNetV4-Hybrid-M para comparar el mismo
+diseño con y sin atención. Los descartados que fallan menos que algún finalista no
+mejoran por encima del umbral al que más se les parece: los dos FastViT, a
+MobileNetV4-Hybrid-M; ConvNeXt-T, a Swin-T, con casi el mismo coste; y DeiT-Small, a
+DINOv2-S, con casi la misma arquitectura.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{cascada-decisiones.pdf}
-  \caption[De dónde sale la mejora]{PMAE medio en validación tras cada
-  decisión, con la semilla~0. Encima de cada barra, lo que baja respecto a la
-  anterior. El ajuste fino es el completo e incluye el decaimiento coseno y, en
-  los transformadores planos, CLS más media. La última barra es DINOv2-L con 6
+  \includegraphics[width=0.91\textwidth]{cascada-decisiones.pdf}
+  \caption[Error tras cada decisión]{PMAE medio en validación tras cada
+  decisión, con la semilla~0, en los doce \emph{backbones}. Las cifras son la
+  media de los doce y, entre paréntesis, el cambio respecto al paso anterior. El
+  ajuste fino es el completo e incluye el decaimiento coseno y, en los
+  transformadores planos, CLS más media. El punto de la derecha es DINOv2-L con 6
   bloques entrenados. Elaboración propia.}
   \label{fig:cascada}
 \end{figure}
 
-La figura~\ref{fig:cascada} ordena las decisiones según lo que aportan. Dos
-tercios de toda la mejora sobre la línea base (28,7 de 42,9 puntos) se obtienen
-con las características de un \emph{backbone} preentrenado, sin entrenarlo y
-con una cabeza lineal. Las capas ocultas de la cabeza y el ajuste fino aportan
-unos 6,5 puntos cada uno, y el aumento de datos, 1,1. La elección del
-\emph{backbone} influye menos que el ajuste fino, ya que con la receta
-completa hay 3,9 puntos entre el mejor y el peor de los doce.
+La figura~\ref{fig:cascada} muestra lo que aporta cada decisión. De los 42,9
+puntos que separan la línea base de los modelos ajustados, 28,7 se consiguen solo
+con las características de un \emph{backbone} preentrenado y una cabeza lineal.
+Las capas ocultas de la cabeza y el ajuste fino aportan unos 6,5 puntos cada uno,
+y el aumento de datos, 1,1. Los doce modelos se acercan a medida que se ajustan, y
+con la receta completa hay 3,9 puntos entre el mejor y el peor.
 
 \section{Etapa 3: semillas y cambios de receta}
 
 Los seis finalistas se entrenaron también con las semillas 1 y 2
-(tabla~\ref{tab:finalistas-semillas} del anexo~\ref{app:complementarios}), y con las
-tres se calculó el umbral de 0,73 puntos (sección~\ref{sec:umbral}). Con ese
-umbral, DINOv2-S y Swin-T empatan (22,24 y 22,74 de PMAE medio en validación),
-y los otros cuatro quedan entre 24,09 y 25,03. Dentro de este grupo,
-MobileNetV4-Hybrid-M supera a MobileNetV2 por 0,94 puntos y el resto de
-diferencias no llegan al umbral.
+(tabla~\ref{tab:finalistas-semillas} del anexo~\ref{app:complementarios}), y con
+las tres se calculó el umbral de 0,73 puntos (sección~\ref{sec:umbral}).
+DINOv2-S y Swin-T empatan (22,24 y 22,74), y los otros cuatro quedan entre 24,09 y
+25,03. Entre estos cuatro, la única diferencia que supera el umbral es la de
+MobileNetV4-Hybrid-M con MobileNetV2 (0,94 puntos).
 
 Después se probaron, con la semilla~0, siete cambios de receta sobre los seis
 finalistas, 38 ejecuciones en total (figura~\ref{fig:receta}). Un cambio pasa
@@ -197,44 +195,35 @@ ejecución con una media de tres semillas.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.86\textwidth]{receta-frente-al-ruido.pdf}
+  \includegraphics[width=0.89\textwidth]{receta-frente-al-ruido.pdf}
   \caption[Cambios de receta frente al ruido]{Efecto de cada cambio de receta
   en cada finalista (un punto por modelo, semilla~0) frente a la media de tres
-  semillas de la receta común. Elaboración propia.}
+  semillas de la receta común. MobileNetV4-Hybrid-M diverge con la tasa triplicada
+  y queda fuera de la escala ($+41{,}8$). Elaboración propia.}
   \label{fig:receta}
 \end{figure}
 
-De los 38 cambios, 29 quedan dentro de la banda de ruido, 8 empeoran más allá
-de ella y solo uno mejora, el de 256 píxeles en MobileNetV4-Conv-M
-($-1{,}19$), que se descartó porque la mejora era pequeña para un 30\,\% más
-de píxeles. El único factor sensible es la tasa de aprendizaje, que tres veces
-mayor hace divergir a MobileNetV4-Hybrid-M y tres veces menor empeora a los
-seis, mientras que la regularización y el tamaño de la cabeza casi no influyen.
-La receta común quedó cerrada sin cambios. Sin el umbral, varias de las
-diferencias de medio punto de la figura se habrían tomado por mejoras.
+De las 38 ejecuciones, 29 quedan dentro de la banda de ruido, 8 empeoran más allá
+de ella y solo una mejora, la de 256 píxeles en MobileNetV4-Conv-M ($-1{,}19$).
+Ese cambio se descartó porque añade un 30\,\% de píxeles para una mejora pequeña.
+Lo único que influye de forma clara es la tasa de aprendizaje del
+\emph{backbone}: tres veces menor empeora a los seis modelos, y tres veces mayor
+hace divergir a MobileNetV4-Hybrid-M. La regularización y el tamaño de la cabeza
+casi no cambian el error, y la receta común se quedó como estaba.
 
 \section{Referencias grandes}
 
 Para saber cuánto se gana con un \emph{backbone} mucho mayor se entrenaron
-DINOv2-L y DINOv3-L, unas 14 veces más grandes que DINOv2-S, con la misma
-receta. Con 6 bloques entrenados llegan a 19,27 y 19,42 de PMAE medio en
-validación (semilla~0), unos 3 puntos mejor que DINOv2-S. DINOv3-L se descartó
-tras la fase de despliegue, porque en la NPU del móvil no dio salidas válidas
-con ninguna variante (sección~\ref{sec:cuantizacion}). DINOv2-L se entrenó
-después con las semillas 1 y 2, como los finalistas.
+DINOv2-L y DINOv3-L, unas 14 veces más grandes que DINOv2-S, con la misma receta.
+Con 6 bloques entrenados llegan a 19,27 y 19,42 de PMAE medio en validación
+(semilla~0), unos 3 puntos mejor que DINOv2-S. DINOv3-L no dio salidas válidas en
+la NPU del móvil con ninguna variante y se descartó
+(sección~\ref{sec:cuantizacion}). DINOv2-L se entrenó también con las semillas 1
+y 2.
 
 \section{Cómputo}
 
 Los entrenamientos completos se hicieron en GPU alquiladas en RunPod, casi
 siempre una RTX~4090, con los datos en un volumen de la plataforma. En las
-MobileNet la GPU estaba ocupada menos del 10\,\% del tiempo, porque el límite
-era la carga de imágenes. El coste está en la tabla~\ref{tab:coste-gpu}.
-
-\section{Síntesis}
-
-Afinar la receta aportó muy poco frente al preentrenamiento y al ajuste fino.
-De los doce \emph{backbones} quedan seis finalistas en dos grupos (DINOv2-S y
-Swin-T, unos dos puntos por delante del resto) y una referencia grande tres
-puntos mejor. La validación no indica cuánto cuesta ejecutar cada modelo ni si
-conserva su error al cuantizarlo, que es lo que mide el
-capítulo~\ref{chap:despliegue}.
+MobileNet la GPU estaba ocupada menos del 10\,\% del tiempo, porque el límite era
+la carga de imágenes. El coste está en la tabla~\ref{tab:coste-gpu}.

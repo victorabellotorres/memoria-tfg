@@ -43,56 +43,39 @@ específico del capítulo~\ref{chap:alcance} y dónde se describe.
 \section{Conclusiones}
 
 La pregunta de investigación era qué compromiso entre error nutricional y coste
-computacional ofrecen distintos modelos visuales en dispositivos con recursos
-limitados. Se responde siguiendo las tres preguntas de la
-sección~\ref{sec:contribuciones}.
+computacional ofrecen distintos modelos visuales en dispositivos con recursos limitados.
 
-\paragraph{Qué.} Dentro de Nutrition5k, una foto cenital basta para obtener una
-estimación útil, ya que los modelos reducen el error de la línea base del
-73\,\% a entre el 17 y el 22\,\%. A partir de ahí el error baja despacio
-mientras que el coste sube deprisa. De MobileNetV2 a DINOv2-S se ganan 3,2
-puntos a cambio de 8 veces más latencia, y de DINOv2-S a DINOv2-L otros 2,1 a
-cambio de 8 veces más latencia y 50 veces más tamaño. No hay un único modelo
-ganador, porque la frontera entre error y latencia cambia con el dispositivo.
+En Nutrition5k, con una foto cenital, los modelos reducen el error de la línea base del
+73\,\% a entre el 17 y el 22\,\%. Como referencia, en masa fallan un 15--20\,\% por plato (sin los de
+menos de 20\,g), y las personas que estimaron a ojo otros platos de Nutrition5k, un 41--53\,\%
+(sección~\ref{sec:error-plato}). Entre modelos, en cambio, cada mejora es pequeña y cara. DINOv2-S
+falla 3,2 puntos menos que MobileNetV2 con 8 veces más latencia, y DINOv2-L, otros 2,1 menos
+que DINOv2-S con unas 10 veces más latencia y al menos 13 veces más tamaño. No hay un modelo que
+sea el mejor en todos los dispositivos. De los tres elegidos, MobileNetV2 es el que funciona bien
+en los cuatro móviles y en la placa, DINOv2-S da el mejor equilibrio en los móviles con una NPU
+reciente y DINOv2-L es el más preciso cuando el tamaño no importa.
 
-\paragraph{Por qué.} Dos tercios de la mejora sobre la línea base se deben al
-preentrenamiento, y afinar la receta no aporta nada que supere el ruido entre
-semillas. La pérdida de precisión al cuantizar depende del rango de las
-activaciones de cada modelo, que se puede medir antes de desplegar, y no de su
-familia. El error restante depende sobre todo del plato. Los platos difíciles
-lo son para todos los modelos, y en los peores no se ve la comida que más
-calorías aporta, por lo que un modelo mayor no ayuda y haría falta otra
+La elección del modelo ha importado menos de lo que se esperaba al empezar. Dos tercios de la
+mejora sobre la línea base se consiguen sin entrenar el \emph{backbone}, con sus características
+preentrenadas y una cabeza lineal, y los cambios de receta no superan el ruido entre semillas. Lo
+que sí mejora a uno de los modelos elegidos es la destilación: DINOv2-S aprende de DINOv2-L y su
+error baja del 19,15 al 18,33\,\% sin cambiar su coste.
+
+El error que queda depende sobre todo del plato. Los platos difíciles lo son para todos los
+modelos. En unos no se ve la comida que más pesa, y en otros se ve, pero la ración suele ser
+grande y los modelos se quedan cortos. Un modelo mayor no lo arregla. Haría falta otra
 información.
 
-\paragraph{Para qué.} MobileNetV2 es el modelo que funciona bien en los cuatro
-móviles y en la placa, DINOv2-S ofrece el mejor equilibrio en los móviles con
-una NPU reciente y DINOv2-L es el más preciso cuando el tamaño no importa.
-Ninguno sirve directamente con otra cámara, porque estiman la masa a partir del
-tamaño aparente del plato y fuera de Nutrition5k pierden la escala y el orden
-de los platos. Reencuadrar la foto corrige la escala sin entrenar, pero no el
-orden. Ambos se recuperan con fotos etiquetadas de esa cámara, y para usarlas
-sin reunirlas basta un adaptador LoRA, uno por centro cuando hay cientos de
-fotos y federado entre usuarios cuando cada uno tiene pocas.
+Al cuantizar, la pérdida de precisión depende del rango de las activaciones de cada modelo y
+no de su familia. Ese rango se puede medir en el portátil antes de desplegar.
 
-\section{Predicciones contrastables}
+Ninguno de los modelos sirve directamente con otra cámara. Estiman la masa a partir del tamaño
+aparente del plato, y con fotos de otros conjuntos fallan la escala y el orden de los platos.
+Reencuadrar la foto corrige la escala, pero no el orden. Los dos se recuperan con fotos
+etiquetadas de esa cámara. Si no se pueden reunir, basta un adaptador LoRA, entrenado por cada
+centro cuando tiene cientos de fotos y federado entre usuarios cuando cada uno tiene pocas.
 
-De los resultados se derivan las siguientes predicciones, que se pueden
-comprobar con otros modelos y datos y que permitirían saber si lo observado es
-propio de este trabajo.
-
-\begin{enumerate}
-  \item Un modelo cuya activación peor tratada tenga menos de unos 6 niveles
-  útiles perderá precisión con int8 \emph{min--max}, y uno con más de 40 no,
-  sea cual sea su familia.
-  \item En otro conjunto de platos, la mayor parte de la variabilidad del error
-  seguirá siendo del plato, y los peores platos serán comunes a modelos de
-  tamaños distintos.
-  \item Un modelo entrenado con una sola cámara estimará la masa a partir del
-  tamaño aparente del plato, de modo que con otra cámara reencuadrar la foto
-  corregirá el sesgo de masa, pero no el orden de los platos.
-  \item Con pocas decenas de fotos por cliente, un adaptador federado mejorará
-  a uno propio, y con cientos no lo hará.
-\end{enumerate}
+\pendiente{revisar las conclusiones y el trabajo futuro con la dirección.}
 
 \section{Limitaciones}
 
@@ -105,13 +88,15 @@ propio de este trabajo.
   dispositivo propio solo se ha medido en la Arduino UNO Q. No se ha medido el
   consumo de energía.
   \item Las medidas en dispositivo son de la semilla~0 de cada modelo.
-  \item Los modelos estiman la masa por el tamaño aparente del plato, así que
-  dependen de la distancia de la cámara. Un plato que se ve un 25\,\% mayor
-  supone 1,5 veces la masa predicha.
-  \item Las evaluaciones con OmniFood8K y NutritionVerse-Real comparten
-  raciones con su entrenamiento, así que no miden comida nueva. Lo mismo vale
-  para los resultados del aprendizaje federado, cuyos clientes son además
-  conjuntos de datos repartidos y no centros ni usuarios reales.
+  \item Los modelos dependen de la distancia de la cámara. Si un plato se ve un
+  25\,\% mayor, la masa predicha es 1,5 veces la original.
+  \item Las evaluaciones con OmniFood8K y NutritionVerse-Real comparten raciones con su
+  entrenamiento y no miden comida nueva. NutritionVerse-Real combina además solo 42
+  alimentos, cada uno siempre con el mismo peso.
+  \item El aprendizaje federado se ha simulado con esos mismos datos. Los centros son los tres
+  conjuntos, y los usuarios, un reparto al azar de uno de ellos.
+  \item La relación entre los niveles útiles y la pérdida al cuantizar se ha observado en
+  ocho modelos. Habría que comprobarla con otros.
 \end{itemize}
 
 \section{Trabajo futuro}
@@ -120,8 +105,8 @@ propio de este trabajo.
   \item Dar al modelo la información que la foto no tiene en los platos
   difíciles, por ejemplo una segunda vista o una pregunta al usuario sobre lo
   que queda tapado.
-  \item Evaluar con platos propios, pesados y fotografiados con la cámara del
-  demostrador, para tener una prueba que no comparta nada con el
+  \item Evaluar con platos propios, pesados y fotografiados con una cámara
+  conectada al demostrador, para tener una prueba que no comparta nada con el
   entrenamiento.
   \item Ejecutar la adaptación federada completa en dispositivos reales. Aquí
   solo se ha medido el coste de un paso de entrenamiento en la placa, que pone
@@ -131,13 +116,3 @@ propio de este trabajo.
   \item Repetir el aprendizaje federado con más clientes, que es la condición
   para que la privacidad diferencial sea utilizable.
 \end{itemize}
-
-\section{Consideración final}
-
-El trabajo se planteó como una comparación de modelos, y su resultado principal
-es que en esta tarea la elección del modelo importa menos de lo esperado. El
-preentrenamiento aporta casi toda la precisión, el dispositivo determina qué
-modelos se pueden usar, y la calidad de la estimación depende sobre todo de lo
-que la foto deja ver y de que la cámara se parezca a las del entrenamiento.
-
-\pendiente{revisar las conclusiones y el trabajo futuro con la dirección.}

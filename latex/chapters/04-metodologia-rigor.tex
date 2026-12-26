@@ -59,25 +59,25 @@ un contacto activo a lo largo del trabajo.
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[
-      node distance=0.22cm,
+      node distance=0.27cm,
       etapa/.style={draw=black!40, rounded corners=2pt, align=center,
                     font=\footnotesize,
                     execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 },
-                    text width=2.42cm, minimum height=1.8cm, inner sep=2.5pt},
-      extra/.style={etapa, draw=black!40, dashed, text width=3.9cm, minimum height=1.1cm},
+                    text width=2.55cm, minimum height=1.95cm, inner sep=2.5pt},
+      extra/.style={etapa, dashed, text width=3.9cm, minimum height=1.1cm},
       flecha/.style={-{Latex[length=1.7mm]}, black!55}]
     \node[etapa] (cabeza) {\textbf{1. Cabeza}\\12 \emph{backbones}\\congelados\\150 cabezas};
     \node[etapa, right=of cabeza] (fondo) {\textbf{2. Ajuste fino}\\12 \emph{backbones}\\4 profundidades\\36 ejecuciones};
     \node[etapa, right=of fondo] (final) {\textbf{3. Finalistas}\\6 modelos\\3 semillas\\38 cambios};
-    \node[etapa, right=of final] (movil) {\textbf{4. Despliegue}\\7 modelos\\4 móviles, 1 placa\\8 variantes};
+    \node[etapa, right=of final] (movil) {\textbf{4. Despliegue}\\7 modelos\\5 dispositivos\\8 variantes};
     \node[etapa, right=of movil, fill=black!6] (elegidos) {\textbf{5. Elegidos}\\3 modelos\\prueba con\\intervalos};
-    \node[extra, below=0.55cm of movil.south east, anchor=north east] (fuera) {\textbf{Fuera de Nutrition5k}\\2 conjuntos externos};
-    \node[extra, right=of fuera] (fed) {\textbf{LoRA y federado}\\174 ejecuciones};
+    \node[extra, below=0.5cm of elegidos.south east, anchor=north east] (fuera) {\textbf{Fuera de Nutrition5k}\\2 conjuntos externos};
+    \node[extra, left=0.5cm of fuera] (fed) {\textbf{LoRA y federado}\\174 ejecuciones};
     \draw[flecha] (cabeza) -- (fondo);
     \draw[flecha] (fondo) -- (final);
     \draw[flecha] (final) -- (movil);
     \draw[flecha] (movil) -- (elegidos);
-    \draw[flecha] (elegidos.south) |- ([yshift=-0.2cm]elegidos.south) -| (fuera.north);
+    \draw[flecha] (elegidos.south) -- (elegidos.south |- fuera.north);
     \draw[flecha] (fuera) -- (fed);
   \end{tikzpicture}
   \caption[Recorrido experimental]{Recorrido experimental, que es también el de

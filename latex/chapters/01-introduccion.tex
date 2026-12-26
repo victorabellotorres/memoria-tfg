@@ -170,62 +170,60 @@ por el proyecto:
 \section{Preguntas y contribuciones}
 \label{sec:contribuciones}
 
-Esta sección y la siguiente se escribieron al cerrar el trabajo. La pregunta de
-investigación del capítulo~\ref{chap:alcance} se ha abordado como tres
-preguntas encadenadas:
-
-\begin{description}[leftmargin=0.45cm,labelindent=0cm,itemsep=0.1\baselineskip]
-  \item[Qué.] ¿Cuánto fallan y cuánto cuestan, en dispositivos reales, modelos
-  de familias y tamaños distintos entrenados con un mismo protocolo?
-  \item[Por qué.] ¿Qué explica las diferencias: por qué unos modelos aguantan la
-  cuantización y otros no, y de dónde sale el error que queda?
-  \item[Para qué.] ¿Qué modelo conviene en cada dispositivo, y cómo se adapta a
-  una cámara que no ha visto?
-\end{description}
-
-Las contribuciones son las siguientes:
+Esta sección y la siguiente se escribieron al cerrar el trabajo. Durante el
+desarrollo, la pregunta de investigación del capítulo~\ref{chap:alcance} se
+concretó en tres:
 
 \begin{enumerate}
-  \item Una comparación de doce \emph{backbones} con receta, particiones y
-  métricas comunes, tres semillas y un umbral explícito para separar una mejora
-  del ruido (capítulos~\ref{chap:datos} y~\ref{chap:modelos}).
-  \item El error de siete modelos medido en el propio dispositivo, en cuatro
-  móviles y una placa, con ocho variantes de precisión y \emph{runtime}, y un mapa de qué necesita
-  cada modelo en cada dispositivo (capítulo~\ref{chap:despliegue}).
-  \item Una explicación medible de por qué la cuantización degrada unos
-  modelos y otros no, basada en los niveles útiles que le quedan a la
-  activación peor tratada, que ordenan los modelos igual que la pérdida medida
-  en el móvil (sección~\ref{sec:niveles}).
-  \item Un análisis del error restante, que depende sobre todo del plato y
-  muy poco del modelo, y que muestra que en los platos que fallan todos los
-  modelos parte de la comida queda oculta
-  (sección~\ref{sec:analisis-errores}).
-  \item La comprobación de que los modelos estiman la masa a partir del tamaño
-  aparente del plato, de modo que con otra cámara pierden la escala y también
-  el orden de los platos, y una receta para adaptarlos con LoRA y aprendizaje
-  federado sin reunir las fotos (sección~\ref{sec:res-unificado} y
-  capítulo~\ref{chap:federado}).
-  \item Un demostrador web que ejecuta los modelos en una placa Arduino UNO Q
-  (sección~\ref{sec:demostrador}) y el código que reproduce todos los
-  experimentos (anexo~\ref{app:reproducibilidad}).
-  \item Varios resultados negativos documentados, entre ellos los cambios de
-  receta, el uso de profundidad e ingredientes, los optimizadores federados y
-  la privacidad diferencial con pocos usuarios.
+  \item ¿Qué error y qué coste tienen, en dispositivos reales, modelos de
+  familias y tamaños distintos entrenados con un mismo protocolo?
+  \item ¿A qué se deben el error que queda y la pérdida de precisión de algunos
+  modelos al cuantizarlos?
+  \item ¿Qué modelo conviene en cada dispositivo y cómo se puede adaptar a una
+  cámara distinta de la del entrenamiento?
 \end{enumerate}
+
+Las contribuciones del trabajo son:
+
+\begin{enumerate}
+  \item Una comparación de doce \emph{backbones} con la misma receta, las mismas
+  particiones y las mismas métricas. Los seis finalistas se entrenan con tres
+  semillas, y un umbral separa las mejoras del ruido
+  (capítulos~\ref{chap:datos} y~\ref{chap:modelos}).
+  \item La latencia y el error de siete modelos medidos en cuatro móviles y una
+  placa, con ocho variantes de precisión y \emph{runtime}
+  (capítulo~\ref{chap:despliegue}).
+  \item Una medida que se calcula en el portátil, los niveles útiles de la
+  activación peor tratada, que permite anticipar qué modelos pierden precisión al
+  cuantizarlos a 8 bits (sección~\ref{sec:niveles}).
+  \item Un análisis del error por plato, que resulta depender mucho más del plato
+  que del modelo (sección~\ref{sec:analisis-errores}).
+  \item Una evaluación con las fotos de otros dos conjuntos de datos, donde se
+  comprueba que los modelos estiman la masa por el tamaño aparente del plato
+  (sección~\ref{sec:res-unificado}), y un estudio de cómo adaptarlos a esas
+  cámaras con LoRA y aprendizaje federado (capítulo~\ref{chap:federado}).
+  \item Un demostrador web en una placa Arduino UNO Q
+  (sección~\ref{sec:demostrador}) y el código de todos los experimentos
+  (anexo~\ref{app:reproducibilidad}).
+\end{enumerate}
+
+También se documentan las pruebas que no dieron resultado, como los cambios de
+receta, el uso de la profundidad y de los ingredientes, los optimizadores
+federados y la privacidad diferencial con pocos usuarios.
 
 \section{Estructura de la memoria}
 
 Los capítulos~\ref{chap:introduccion} a~\ref{chap:gestion-economica}
-reproducen el GEP tal como se entregó: contexto, estado del arte, alcance,
-metodología, planificación temporal y gestión económica. Por eso están
-redactados en futuro. Lo que cambió después se comenta en recuadros como el
-de la sección~\ref{sec:marco}, en el lugar al que afecta, y las demás
-partes añadidas son esta sección, la anterior y la última sección del
-capítulo~\ref{chap:estado-arte}. El núcleo del trabajo ocupa los
-capítulos~\ref{chap:datos} a~\ref{chap:resultados}: datos y protocolo, modelos y
-entrenamiento, despliegue y resultados. El capítulo~\ref{chap:federado}
-desarrolla la extensión principal, la adaptación con LoRA y aprendizaje
-federado. Los capítulos~\ref{chap:sostenibilidad} a~\ref{chap:conclusiones}
-tratan la sostenibilidad, las competencias y las conclusiones. Los anexos
-recogen los resultados por semilla, las pruebas complementarias y la
-reproducibilidad.
+reproducen el GEP tal como se entregó, y por eso están redactados en futuro. Lo
+que cambió después se explica en recuadros como el de la
+sección~\ref{sec:marco}, colocados en el lugar al que afectan. También se
+añadieron esta sección, la anterior y la última del
+capítulo~\ref{chap:estado-arte}.
+
+Los capítulos~\ref{chap:datos} a~\ref{chap:resultados} contienen el trabajo
+experimental: los datos y el protocolo, los modelos y su entrenamiento, el
+despliegue y los resultados. El capítulo~\ref{chap:federado} desarrolla la
+extensión principal, la adaptación con LoRA y aprendizaje federado. Los
+capítulos~\ref{chap:sostenibilidad} a~\ref{chap:conclusiones} tratan la
+sostenibilidad, las competencias y las conclusiones, y los anexos recogen los
+resultados por semilla, las pruebas complementarias y la reproducibilidad.

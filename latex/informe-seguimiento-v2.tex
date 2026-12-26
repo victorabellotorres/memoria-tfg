@@ -1,0 +1,262 @@
+% Compilar con scripts/build-pdf.sh informe-seguimiento-v2 desde paper/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[left=2.65cm,right=2.65cm,top=2.15cm,bottom=2.25cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,microtype}
+\usepackage{titlesec,fancyhdr}
+\usepackage[font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,hypcap=false]{caption}
+\usepackage[numbers,compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{tinta}{HTML}{23465B}
+\definecolor{gris}{HTML}{53626A}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\color{tinta}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\color{tinta}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.0ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.4ex}{0.4ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.50\baselineskip}
+\setlength{\bibsep}{2pt}
+\renewcommand{\bibfont}{\raggedright\footnotesize}
+\renewcommand{\bibsection}{\subsection*{Referencias}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\sffamily\color{gris}Víctor Abelló Torres \enspace / \enspace Seguimiento del TFG}
+\fancyfoot[R]{\footnotesize\sffamily\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\hypersetup{pdftitle={Informe de seguimiento del TFG},pdfauthor={Víctor Abelló Torres},pdflang={es-ES}}
+
+\begin{document}
+\raggedbottom
+{\sffamily\small\bfseries\color{tinta} Informe de seguimiento del Trabajo de Fin de Grado
+\hfill Diciembre de 2026\par}
+\vspace{3pt}
+{\raggedright\sffamily\bfseries\fontsize{17}{20}\selectfont
+Estimación nutricional de alimentos mediante visión artificial: benchmarking de
+modelos de aprendizaje profundo y evaluación de su eficiencia en dispositivos~Edge\par}
+{\small Víctor Abelló Torres \hfill Grado en Ingeniería Informática (Computación), FIB, UPC\\
+Director: Sergi Ramírez Mitjans \enspace · \enspace Codirector: Dante Conti\par}
+{\color{tinta}\rule{\textwidth}{0.7pt}}
+
+\section{Estado del proyecto}
+Al registrar una comida con Meal Scan de MyFitnessPal, la aplicación sugiere
+qué alimentos aparecen en la foto y el usuario puede corregir la ración
+\citep{HowUseMeal2026}. Esa segunda parte es la que me interesa. En el TFG
+estudio con qué error se pueden estimar la masa, las calorías y los
+macronutrientes de un plato a partir de una foto, y cuánto cuesta hacer ese
+cálculo en el propio dispositivo.
+
+Ya puedo comparar el error de los modelos sobre los mismos platos y decir
+cuánto tardan en cuatro dispositivos móviles y en una placa Arduino UNO~Q.
+En la prueba de Nutrition5k, pasar de un modelo ligero como MobileNetV2 a uno
+grande como DINOv2-L reduce el error medio de 46 a 37~kcal por plato. En la
+placa, esa mejora supone pasar de 68~milisegundos a más de nueve segundos de
+espera por foto. Para el demostrador, en el que interesa cambiar de plato y
+ver enseguida el resultado, elegiría el modelo ligero.
+
+El plan inicial de Gestión de Proyectos (GEP) me sirvió para ordenar el
+trabajo. En octubre quedaron listos los datos y la referencia de comparación.
+En noviembre ya podía comparar las familias de modelos previstas y empecé a
+medirlas en dispositivos mientras analizaba sus errores. Ese solapamiento me
+dejó tiempo para probar lo que ocurría con otras cámaras. Ahora estoy
+trabajando en esa parte de la memoria y en qué conclusiones puedo sacar de
+las pruebas de adaptación.
+
+\subsection{Preparar una comparación justa}
+Empecé con Nutrition5k, un conjunto de platos de comedor cuyos ingredientes
+se pesaron al servirlos. A partir de esos pesos y de la composición de cada
+ingrediente se calcularon los valores nutricionales
+\citep[secs.~3.4--3.5]{thamesNutrition5kAutomaticNutritional2021}. Las primeras
+pruebas las hice con vídeos laterales. Al pasar a una foto cenital por plato
+pude fijar el encuadre y repetir la comparación en las mismas condiciones para
+todos los modelos. El recorte automático cortaba el plato por la derecha.
+Probé cuatro recortes en 60 imágenes de entrenamiento y elegí uno fijo que
+conserva, de media, el 96\,\% del área del plato y la comida, frente al
+84\,\% del recorte automático.
+
+Otro detalle cambió la forma de evaluar. En el comedor se fotografiaba varias
+veces un mismo plato a medida que se le añadían ingredientes. Separé esos
+grupos al reservar los datos de validación, para que el modelo no se examinara
+con una versión del plato que acababa de ver. Conservé la prueba oficial de
+507 imágenes y, para calcular los intervalos de confianza, agrupé las que
+procedían del mismo plato físico. Así pude comparar las predicciones y su
+incertidumbre en gramos y kilocalorías. Con la dirección acordé incorporar
+este análisis por plato para que la comparación tuviera una interpretación
+más allá de un porcentaje medio.
+
+Uno de los resultados más fáciles de entender al mirar los platos es el del
+aceite de oliva. Apenas se distingue en la foto y representa poco más del
+1\,\% del peso de la comida en el conjunto cenital, pero aporta casi el 8\,\%
+de sus calorías.
+
+\clearpage
+\section{Qué modelo llevar al dispositivo}
+Para tener una referencia, primero calculé el error que se comete si se asigna
+a todos los platos el valor medio de entrenamiento de cada magnitud. Después comparé doce
+arquitecturas, desde redes convolucionales ligeras hasta transformadores
+visuales. Escogí seis finalistas en validación, repetí sus entrenamientos con
+tres semillas y añadí dos modelos de mayor tamaño para ver cuánto margen de
+mejora quedaba. Los cuadernos guardan la configuración y las predicciones de
+cada ejecución, de modo que puedo rehacer las comparaciones sin volver a
+entrenar.
+
+Para resumir las cinco estimaciones (masa, calorías, grasa, carbohidratos y
+proteína), divido el error absoluto medio de cada una por su valor medio real
+y promedio los cinco porcentajes. Con esta medida, el \emph{PMAE medio}, la
+referencia que ignora la foto obtiene un 73,3\,\% en prueba. MobileNetV2 lo
+reduce al 22,4\,\%, DINOv2-S al 19,2\,\% y DINOv2-L al 17,0\,\%.
+La figura~\ref{fig:dispositivos} muestra cuánto tiempo cuesta esa mejora en
+cada dispositivo.
+
+\begin{center}
+  \includegraphics[width=0.86\linewidth]{pareto-dispositivos.pdf}
+  \captionof{figure}{Error en la prueba cenital de Nutrition5k (media de tres
+  semillas) y tiempo de inferencia por foto (semilla~0). Las líneas unen las
+  opciones que ofrecen el menor error para un tiempo dado. Las medidas en la
+  placa son medianas de 30 repeticiones con cuatro hilos. Elaboración propia.}
+  \label{fig:dispositivos}
+\end{center}
+
+En el Galaxy~S25, el acelerador neuronal (NPU) ejecuta DINOv2-S en unos
+2~ms. En el Galaxy~A73 ese acelerador admite menos operaciones y formatos.
+MobileNetV2 sí funciona en ambos. Para llegar a esa versión tuve que revisar
+la cuantización, que reduce el número de bits con que se representan los
+valores del modelo. Con la configuración inicial, las predicciones se quedaban
+cortas en los platos grandes. Al calibrar los 8~bits con el rango completo de
+valores, MobileNetV2 conservó su precisión y pasó a ocupar solo 3,5~MB.
+
+También probé a mejorar los modelos sin cambiar lo que se ejecuta en el
+dispositivo. Dos cabezas usadas solo al entrenar, una que clasifica los
+ingredientes y otra que estima la altura de la comida con el sensor de
+profundidad, no mejoraron la validación más de 0,28 puntos. Sí funcionó
+destilar DINOv2-L en DINOv2-S, que bajó su error en prueba del 19,2 al
+18,3\,\% con el mismo coste.
+
+En la Arduino he montado un demostrador web. Se puede elegir un plato,
+ejecutar dos modelos y ver, junto a la foto, las calorías que estima cada uno,
+el valor de referencia y el tiempo que ha tardado. También se puede ampliar
+la foto y repetir la predicción. Esta última opción nació de un problema que
+apareció al salir del comedor de Nutrition5k.
+
+\clearpage
+\section{Qué cambia cuando cambia la cámara}
+Con los modelos ya entrenados, probé fotos de OmniFood8K y de
+NutritionVerse-Real. En estas últimas, tomadas con un móvil, DINOv2-S
+estimaba de media apenas una quinta parte de la masa real. Para saber cuánto
+influía el encuadre, hice una prueba con las propias imágenes de Nutrition5k.
+Bastó recortar las fotos de forma que el plato se viera un 25\,\% más grande
+para que la masa estimada se multiplicara por cerca de 1,5. Era exactamente
+la misma ración.
+
+\begin{center}
+  \includegraphics[width=0.94\linewidth]{tres-conjuntos.pdf}
+  \captionof{figure}{Encuadre, masa y predicción en las tres colecciones. En
+  el panel derecho inferior, un valor de 1 indica que la masa predicha coincide
+  en promedio con la real. Elaboración propia con fotos de
+  \href{https://github.com/google-research-datasets/Nutrition5k}{Nutrition5k}
+  (CC BY 4.0), \href{https://github.com/yudongjian/OmniFood8K-food}{OmniFood8K}
+  (CC BY-NC 4.0) y
+  \href{https://www.kaggle.com/datasets/nutritionverse/nutritionverse-real}{NutritionVerse-Real}
+  (CC BY-NC-SA 4.0).}
+  \label{fig:camaras}
+\end{center}
+
+La figura~\ref{fig:camaras} ayuda a entender por qué importa la distancia.
+En Nutrition5k el plato llena casi toda la foto. Al ampliar las imágenes de
+NutritionVerse-Real para acercarme a ese encuadre, el error medio de las cinco
+estimaciones bajó del 83 al 56\,\%, sin tocar los pesos del modelo. El cambio
+corrige parte del problema, aunque todavía deja bastante error.
+
+\subsection{Aprendizaje federado con pocas fotos por usuario}
+Si varias personas pesan sus comidas, ¿podrían aprovechar entre todas sus
+fotos para adaptar el modelo sin tener que reunirlas en un servidor? Esa
+pregunta dio pie a la ampliación del TFG. He simulado ocho usuarios con unas
+80 fotos cada uno. Cada usuario entrena un adaptador de bajo rango (LoRA)
+y la capa de salida del modelo. El servidor recibe y promedia los cambios y
+devuelve esos parámetros al grupo. Las imágenes se quedan en cada cliente.
+
+En una misma prueba con DINOv2-S, cada usuario por separado llegó a un error
+del 51\,\% en promedio. Al colaborar, el error bajó al 23\,\%, cerca del
+19\,\% obtenido al juntar todas las fotos (validación de NutritionVerse-Real,
+semilla~0). Con centros que disponían de cientos de fotos, ajustar un
+adaptador por centro ya daba buen resultado. Quiero dejar claro en la
+discusión hasta dónde llega esa comparación. Los usuarios son simulados y
+la validación recombina raciones del entrenamiento. Probarlo con personas
+y comidas nuevas sería otro experimento.
+
+\clearpage
+\section{Ajustes al plan y trabajo hasta la defensa}
+Como el portátil carece de GPU, alquilé horas en RunPod, la alternativa que
+contemplaba el GEP a la suscripción de Colab. Para el despliegue exporté los
+modelos a ONNX, comprobé sus predicciones en el portátil y usé Qualcomm AI Hub
+para ejecutarlos en cuatro dispositivos Snapdragon reales. Así pude comparar
+varias generaciones sin comprar un móvil. La Arduino me dio además un equipo
+propio en el que controlar el proceso completo, desde que llega la foto hasta
+que aparece el resultado.
+
+El GEP reservaba 40~€ para cómputo y 350~€ para el dispositivo. Las fases
+finales con coste registrado en RunPod suman unos 36~dólares, a los que falta
+añadir las primeras pruebas con vídeos laterales. Para la placa tomo como
+referencia los 82,90~€ (IVA incluido) que indica la
+\href{https://store.arduino.cc/products/uno-q-4gb}{tienda oficial de Arduino}
+para la UNO~Q de 4~GB a 12 de diciembre.
+
+Si reparto las horas de cada tarea entre las semanas que le asigné en el GEP,
+la dedicación estimada hasta mediados de diciembre ronda las 420~horas de las
+540 previstas. En la práctica, los fines de semana han tenido más peso del que
+calculé al hacer el plan.
+
+El demostrador procesa las fotos en la placa y las descarta tras la
+predicción. Esta decisión responde al principio de minimización del
+\href{https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807}{RGPD}
+(art.~5) y a la protección de datos desde el diseño (art.~25), en el marco
+español de la \href{https://www.boe.es/eli/es/lo/2018/12/05/3/con}{Ley Orgánica 3/2018}.
+Su finalidad es experimental. Un uso clínico requeriría revisar la finalidad
+prevista según el
+\href{https://www.boe.es/buscar/doc.php?id=DOUE-L-2017-80916}{Reglamento
+(UE) 2017/745} (art.~2.1) y el alcance de la excepción para investigación del
+\href{https://www.boe.es/buscar/doc.php?id=DOUE-L-2024-81079}{Reglamento
+europeo de inteligencia artificial} (art.~2.6).
+
+\subsection{Prioridades para las próximas semanas}
+Con las medidas de error y de tiempo ya disponibles, veo viable el calendario
+de enero. En la próxima revisión con la dirección quiero acordar qué
+resultados llevar a la defensa y cuáles dejar en el anexo
+(tabla~\ref{tab:cierre}).
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}Y@{}}
+\toprule
+Periodo orientativo & Trabajo previsto \\
+\midrule
+Hasta el 17 de diciembre & Consensuar este informe con la dirección y
+entregarlo en el Racó. \\
+Resto de diciembre & Revisar con la dirección qué opción recomendar para
+usar el modelo con dos cámaras y cómo influye el coste de entrenarlo en la
+placa. Si dispongo del montaje cenital, calibrar la cámara y probar el
+demostrador con platos propios pesados. \\
+Hasta el 8 de enero & Cerrar la memoria técnica, las referencias, las
+competencias y el balance de costes y sostenibilidad. La prueba con cámara
+propia es opcional y puede quedar como trabajo futuro. \\
+12--18 de enero & Incorporar las últimas correcciones y entregar la memoria
+en la ventana prevista en el GEP. \\
+19--25 de enero & Defender el trabajo. Prepararé la demostración con platos
+de ejemplo que ya se pueden ejecutar en la placa. \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Previsión de cierre según el calendario del GEP. La fecha
+exacta de la defensa está pendiente de confirmación. Elaboración propia.}
+\label{tab:cierre}
+\endgroup
+
+\bibliographystyle{unsrtnat-doi}
+\bibliography{Tesis}
+\end{document}
